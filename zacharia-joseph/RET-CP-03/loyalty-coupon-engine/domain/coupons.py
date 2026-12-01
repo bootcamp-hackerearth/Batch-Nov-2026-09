@@ -1,0 +1,1 @@
+# F-04 Discount math (percent, fixed, BXGY), F-05 stacking (HTTP 422), F-06 validation

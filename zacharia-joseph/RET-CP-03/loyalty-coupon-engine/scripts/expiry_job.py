@@ -1,0 +1,1 @@
+# F-07 Daily 00:30 IST points expiry sweep
