@@ -1,18 +1,16 @@
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Literal, Optional
-from uuid import UUID, uuid4
-
+from dataclass import dataclass,field
+from datetime import datetime,timezone
+from typing import Literal,Optional
+from uuid import UUID,uuid4
 
 @dataclass
 class Member:
-    """Loyalty member table model."""
+    """Loyalty table member model"""
     mobile_hash: str
     email_hash: str
     tier: Literal["Silver", "Gold", "Platinum"] = "Silver"
     member_id: UUID = field(default_factory=uuid4)
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-
 
 @dataclass(frozen=True)
 class PointsLedger:
