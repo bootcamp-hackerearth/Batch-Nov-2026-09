@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 venv/
 tests/unit/test_redeem.py
+tests/unit/test_earn.py
+tests/unit/test_coupons.py
