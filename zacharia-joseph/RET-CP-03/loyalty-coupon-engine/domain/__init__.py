@@ -1,1 +1,0 @@
-# Data structures & ledger/coupon entities (DPDP consent, FIFO entries)

@@ -1,1 +1,0 @@
-# REST endpoints (earn, redeem, validate, liability)

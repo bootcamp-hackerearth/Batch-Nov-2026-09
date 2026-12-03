@@ -1,1 +1,0 @@
-# F-03 Silver/Gold/Platinum evaluation (trailing 12 months)
