@@ -6,3 +6,4 @@ venv/
 tests/unit/test_redeem.py
 tests/unit/test_earn.py
 tests/unit/test_coupons.py
+tests/unit/test_tiers.py

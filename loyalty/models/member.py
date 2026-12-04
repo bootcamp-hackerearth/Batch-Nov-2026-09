@@ -17,3 +17,6 @@ class LoyaltyMember:
         self.email_hash = email_hash
         self.tier = tier
         self.created_at = created_at or datetime.now()
+
+
+        
