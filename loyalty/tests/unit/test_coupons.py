@@ -58,6 +58,12 @@ def test_calculate_coupon_discount_all_types():
 
     items = [BasketItem("SKU1", 2, Decimal("400")), BasketItem("SKU2", 1, Decimal("120"))]
     assert calculate_coupon_discount(c_bxgy, Decimal("920"), items=items) == Decimal("120.00")
+    mixed_items = [
+        BasketItem("SKU1", 1, Decimal("100")),
+        BasketItem("SKU2", 2, Decimal("300")),
+        BasketItem("SKU3", 3, Decimal("500")),
+    ]
+    assert calculate_coupon_discount(c_bxgy, Decimal("2200"), items=mixed_items) == Decimal("400.00")
     assert calculate_coupon_discount(c_bxgy, Decimal("920"), items=[]) == Decimal("0.00")
 
 

@@ -77,15 +77,19 @@ def calculate_coupon_discount(
         )
 
     if coupon.type == "buy_x_get_y":
-        active_items = [item for item in items if item.qty > 0]
-        if not active_items:
+        prices = sorted(
+            item.unit_price
+            for item in items
+            if item.qty > 0
+            for _ in range(item.qty)
+        )
+        if not prices:
             return zero
         x_units = buy_x if buy_x is not None else int(coupon.value)
-        total_units = sum(item.qty for item in active_items)
         group_size = x_units + get_y
-        free_units = (total_units // group_size) * get_y if group_size > 0 else 0
-        cheapest_unit_price = min(item.unit_price for item in active_items)
-        return min(cheapest_unit_price * free_units, basket_total_inr).quantize(
+        free_units = (len(prices) // group_size) * get_y if group_size > 0 else 0
+        discount = sum(prices[:free_units], Decimal("0"))
+        return min(discount, basket_total_inr).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         )
 
