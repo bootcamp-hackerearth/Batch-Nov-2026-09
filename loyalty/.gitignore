@@ -10,3 +10,4 @@ tests/unit/test_tiers.py
 tests/unit/test_coupon_stacking.py
 tests/unit/test_coupon_validation.py
 tests/unit/test_coupon_discount.py
+tests/unit/test_expiry.py
