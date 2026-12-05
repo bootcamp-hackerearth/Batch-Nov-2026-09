@@ -12,7 +12,7 @@ class Coupon:
         valid_from=None,
         valid_to=None,
         max_total_uses=None,
-        per_customer_limit=None,
+        per_customer_limit=1,
         stackable=False,
         campaign_id=None
     ):
