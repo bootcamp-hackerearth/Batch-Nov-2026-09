@@ -152,6 +152,7 @@ def main(
         output_fn("8. Check Points Expiry")
         output_fn("9. View Campaign Liability")
         output_fn("10. Exit")
+        output_fn("\n=====================================\n")
 
         choice = input_fn("Enter your choice: ").strip()
 
