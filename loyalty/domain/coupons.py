@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Literal, Optional, Sequence
+from typing import Literal, Mapping, Optional, Sequence
 from uuid import UUID
 
 from domain.models import Coupon, CouponRedemption
@@ -169,8 +169,10 @@ def redeem_coupon(
     discount_inr: Decimal,
     redemptions: Sequence[CouponRedemption] = (),
     today: Optional[date] = None,
+    other_coupons_on_txn: Sequence[Coupon] = (),
+    coupons_by_code: Optional[Mapping[str, Coupon]] = None,
 ) -> CouponRedemption:
-    """F-04 / TDD Section 14: Record coupon use on a transaction."""
+    """F-04 / R-05 / TDD Section 14: Record coupon use on a transaction."""
     check_date = today or datetime.now(timezone.utc).date()
     if check_date < coupon.valid_from or check_date > coupon.valid_to:
         raise CouponRedemptionError("coupon expired or not active")
@@ -182,6 +184,16 @@ def redeem_coupon(
         raise CouponRedemptionError("exhausted")
     if sum(1 for r in coupon_redemptions if r.member_id == member_id) >= coupon.per_customer_limit:
         raise CouponRedemptionError("limit reached")
+
+    txn_coupons = list(other_coupons_on_txn)
+    if coupons_by_code:
+        txn_coupons.extend(
+            coupons_by_code[r.code]
+            for r in redemptions
+            if r.txn_id == txn_id and r.code in coupons_by_code and r.code != coupon.code
+        )
+    if not validate_coupon_stacking(coupon, txn_coupons):
+        raise StackingError("stacking not allowed")
 
     return CouponRedemption(
         code=coupon.code,

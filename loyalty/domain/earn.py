@@ -9,7 +9,7 @@ from uuid import UUID
 
 from config import EXPIRY_DAYS, POINTS_PER_100_INR
 from domain.models import PointsLedger
-from domain.redeem import _available_unexpired_buckets
+from domain.redeem import get_balance
 
 
 class InvalidEarnAmountError(ValueError):
@@ -63,9 +63,7 @@ def earn_points(
     # Idempotency check on (member_id, source_ref)
     for entry in entries:
         if entry.member_id == member_id and entry.entry_type == "earn" and entry.source_ref == source_ref:
-            current_balance = sum(
-                b.remaining for b in _available_unexpired_buckets(member_id, entries, effective_date)
-            )
+            current_balance = get_balance(member_id, entries, effective_date)
             return EarnResult(
                 earn_entry=entry,
                 points_earned=entry.points,
@@ -74,18 +72,18 @@ def earn_points(
             )
 
     points_earned = calculate_earn_points(net_amount_inr, points_per_100_inr=points_per_100_inr)
-    current_balance = sum(
-        b.remaining for b in _available_unexpired_buckets(member_id, entries, effective_date)
-    )
+    current_balance = get_balance(member_id, entries, effective_date)
 
     earn_entry: Optional[PointsLedger] = None
     if points_earned > 0:
+        now_time = datetime.now(timezone.utc).timetz()
         earn_entry = PointsLedger(
             member_id=member_id,
             entry_type="earn",
             points=points_earned,
             source_ref=source_ref,
             campaign_id=campaign_id,
+            created_at=datetime.combine(effective_date, now_time) if earn_date is not None else datetime.now(timezone.utc),
             expires_at=effective_date + timedelta(days=expiry_days),
         )
 

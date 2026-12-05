@@ -14,6 +14,10 @@ class InvalidRedemptionError(ValueError):
     """Raised when requested points violate R-02 (minimum 200, multiples of 50)."""
 
 
+class DuplicateRedemptionError(InvalidRedemptionError):
+    """Raised when R-05 is violated (at most one points redemption per transaction)."""
+
+
 class InsufficientBalanceError(Exception):
     """Raised when requested points exceed available balance (409)."""
 
@@ -97,6 +101,16 @@ def _available_unexpired_buckets(
     ]
 
 
+def get_balance(
+    member_id: UUID,
+    entries: Sequence[PointsLedger],
+    as_of_date: Optional[date] = None,
+) -> int:
+    """Return non-negative available points balance for a member (R-03)."""
+    effective_date = as_of_date or datetime.now(timezone.utc).date()
+    return max(0, sum(b.remaining for b in _available_unexpired_buckets(member_id, entries, effective_date)))
+
+
 def redeem_points_fifo(
     member_id: UUID,
     points: int,
@@ -109,6 +123,12 @@ def redeem_points_fifo(
     """Pure implementation of TDD Section 15: Points redemption with FIFO (F-02)."""
     if isinstance(points, bool) or not isinstance(points, int) or points < min_redeem_points or points % 50 != 0:
         raise InvalidRedemptionError(f"points must be at least {min_redeem_points} and a multiple of 50")
+
+    if any(
+        e.member_id == member_id and e.entry_type == "redeem" and e.source_ref == source_ref
+        for e in entries
+    ):
+        raise DuplicateRedemptionError("at most one points redemption per transaction")
 
     effective_date = as_of_date or datetime.now(timezone.utc).date()
     unexpired_buckets = _available_unexpired_buckets(member_id, entries, effective_date)

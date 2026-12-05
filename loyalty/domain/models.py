@@ -7,6 +7,8 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from config import ALERT_THRESHOLD_PCT
+
 
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -94,7 +96,7 @@ class Campaign(BaseModel):
 
     campaign_id: str = Field(..., min_length=1)
     budget_inr: Decimal = Field(..., gt=0)
-    alert_threshold_pct: int = Field(default=80, ge=1, le=100)
+    alert_threshold_pct: int = Field(default=ALERT_THRESHOLD_PCT, ge=1, le=100)
     start_date: date
     end_date: date
 
