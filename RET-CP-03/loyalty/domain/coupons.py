@@ -35,7 +35,6 @@ def validate_coupon(coupon,member_id,coupon_redemptions,basket_total,
 
     # Check coupon validity dates (both dates are inclusive)
     today = date.today()
-    
     if today < coupon.valid_from or today > coupon.valid_to:
         return {"valid": False, "discount": 0,
             "reason": "Coupon expired or not yet valid"}
@@ -90,3 +89,45 @@ def validate_coupon(coupon,member_id,coupon_redemptions,basket_total,
                 "reason": "Invalid coupon type"}
 
     return {"valid": True, "discount": discount}
+
+def validate_stacking(applied_coupons, new_coupon=None,
+    points_already_redeemed=False, redeeming_points=False):
+    """
+    Arguments:
+        applied_coupons: list[Coupon]
+        new_coupon: Coupon | None
+        points_already_redeemed: bool
+        redeeming_points: bool
+    Returns:
+        dict: A dictionary containing:
+            - valid (bool): Whether the stacking request is valid.
+            - reason (str): Validation result or failure reason.
+    """
+    # Check that points are not redeemed more than once r-5
+    if redeeming_points and points_already_redeemed:
+        return {"valid": False,
+            "reason": "Points redemption already applied"}
+
+    # Count non-stackable percent_off and fixed_off coupons
+    non_stackable_count = 0
+    for coupon in applied_coupons:
+        if (coupon.type in ("percent_off", "fixed_off") and not coupon.stackable):
+            non_stackable_count += 1
+
+    # Include the new coupon in the count
+    if new_coupon is not None:
+        if (new_coupon.type in ("percent_off", "fixed_off")
+            and not new_coupon.stackable):
+            non_stackable_count += 1
+
+    # Only one non-stackable coupon is allowed
+    if non_stackable_count > 1:
+        return {
+            "valid": False,
+            "reason": "Only one non-stackable percent_off or fixed_off coupon is allowed"
+        }
+
+    return {
+        "valid": True,
+        "reason": "Stacking allowed"
+    }

@@ -1,6 +1,12 @@
-from loyalty.models import PointsLedger
-
+from loyalty.config import MIN_REDEEM_POINTS, POINT_VALUE_INR
+class Rule2Exception(Exception):
+    pass
 def redeem_points(earn_entries, redemption_entries, points, today):
+    #implementing rule-2
+    if points < MIN_REDEEM_POINTS:
+        raise Rule2Exception("Minimum 200 points should be redeemed")
+    if points % 50 != 0:
+        raise Rule2Exception("Points should be redeemed as multiples of 50")
     
     #Sort earn entries by creation date (oldest first)
     earn_entries=sorted(earn_entries,
@@ -50,10 +56,35 @@ def redeem_points(earn_entries, redemption_entries, points, today):
             remaining -= take
 
     #Return the redemption result
-    redeemed_inr_value = points * 0.25
+    redeemed_inr_value = points * POINT_VALUE_INR
     return {
         "success": True,
         "allocations": allocations,
         "redeem_points": -points,
         "inr_value": redeemed_inr_value
     }
+
+if __name__ == "__main__":
+
+    from datetime import datetime, date
+    from loyalty.models import PointsLedger
+
+    earn_entries = [
+        PointsLedger(
+            "E001", "M001", "earn", 100, "T001",
+            created_at=datetime(2026, 1, 1),
+            expires_at=date(2027, 1, 1)),
+        PointsLedger(
+            "E002", "M001", "earn", 200, "T002",
+            created_at=datetime(2026, 2, 1),
+            expires_at=date(2027, 2, 1))
+            ]
+    redemption_entries = []
+    try:
+        result = redeem_points(earn_entries, redemption_entries, 150,
+                               date(2026, 12, 3))
+        print("Redemption successful!")
+        print(result)
+
+    except Rule2Exception as error:
+        print("Redemption failed:", error)
