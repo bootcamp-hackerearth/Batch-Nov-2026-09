@@ -1,25 +1,19 @@
 
+from datetime import datetime
+from calendar import monthrange
 from decimal import Decimal, InvalidOperation
-
 
 DEFAULT_TIER = "Silver"
 
+TIER_RULES = [
+    (5000, "Gold"),
+    (20000, "Platinum")
+]
+
 
 def calculate_tier(qualifying_amount, tier_rules=None):
-    """
-    Calculate a member's tier.
+    """Calculate a member's tier based on qualifying points."""
 
-    Silver is the default tier.
-
-    Args:
-        qualifying_amount: Member's qualifying amount.
-        tier_rules: List of (minimum_amount, tier_name) tuples.
-
-    Returns:
-        Member's tier name.
-    """
-
-    # Step 1: Validate qualifying amount
     try:
         qualifying_amount = Decimal(str(qualifying_amount))
     except (InvalidOperation, ValueError):
@@ -31,23 +25,58 @@ def calculate_tier(qualifying_amount, tier_rules=None):
     if qualifying_amount < 0:
         raise ValueError("Qualifying amount cannot be negative")
 
-    # Step 2: Assign default tier
     current_tier = DEFAULT_TIER
+    tier_rules = TIER_RULES if tier_rules is None else tier_rules
 
-    # Step 3: Get tier upgrade rules
-    tier_rules = tier_rules or []
-
-    # Step 4: Sort thresholds from lowest to highest
     tier_rules = sorted(
         tier_rules,
         key=lambda rule: Decimal(str(rule[0]))
     )
 
-    # Step 5: Check which tier the member qualifies for
-    for minimum_amount, tier_name in tier_rules:
-
-        if qualifying_amount >= Decimal(str(minimum_amount)):
+    for minimum_points, tier_name in tier_rules:
+        if qualifying_amount >= Decimal(str(minimum_points)):
             current_tier = tier_name
 
-    # Step 6: Return final tier
     return current_tier
+
+
+def subtract_12_months(current_date):
+    """Return the date exactly 12 calendar months before current_date."""
+
+    year = current_date.year
+    month = current_date.month - 12
+
+    while month <= 0:
+        month += 12
+        year -= 1
+
+    day = min(
+        current_date.day,
+        monthrange(year, month)[1]
+    )
+
+    return current_date.replace(
+        year=year,
+        month=month,
+        day=day
+    )
+
+
+def calculate_member_tier(member, ledger, now=None):
+    """
+    R-04: Calculate tier using points earned in the last 12 months.
+    """
+
+    now = now or datetime.now()
+    cutoff_date = subtract_12_months(now)
+
+    qualifying_points = sum(
+        entry.points
+        for entry in ledger
+        if entry.member_id == member.member_id
+        and entry.entry_type == "earn"
+        and entry.points > 0
+        and cutoff_date <= entry.created_at <= now
+    )
+
+    return calculate_tier(qualifying_points)
