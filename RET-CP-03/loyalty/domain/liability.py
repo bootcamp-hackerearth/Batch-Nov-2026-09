@@ -81,3 +81,31 @@ def calculate_campaign_liability(campaign,
         "total_liability": round(total_liability, 2),
         "alert_triggered": alert_triggered
     }
+
+
+if __name__ == "__main__":
+    from datetime import date, datetime
+    from loyalty.models import Campaign, PointsLedger, Coupon
+
+    campaign = Campaign(campaign_id="C001",budget_inr=10000,start_date=date(2026, 1, 1),
+                        end_date=date(2026, 12, 31))
+
+    points_ledger = [
+        PointsLedger("E001", "M001", "earn", 1000, "T001",campaign_id="C001",
+                    created_at=datetime(2026, 1, 1)),
+        PointsLedger("R001", "M001", "redeem", -200, "E001",
+                    created_at=datetime(2026, 2, 1))]
+
+    issued_coupons = [
+        Coupon(code="SAVE100", type="fixed_off", value=100,valid_from=date(2026, 1, 1),
+               valid_to=date(2026, 12, 31), max_total_uses=100,per_customer_limit=1,
+            stackable=True)]
+    issued_coupons[0].campaign_id = "C001"
+    coupon_redemptions = []
+
+    result = calculate_campaign_liability(campaign, points_ledger,issued_coupons,
+                                        coupon_redemptions)
+    print("\n--- Campaign Liability Report ---")
+    for key, value in result.items():
+        print(f"{key}: {value}")
+

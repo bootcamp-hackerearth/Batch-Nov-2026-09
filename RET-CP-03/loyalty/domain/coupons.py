@@ -131,3 +131,40 @@ def validate_stacking(applied_coupons, new_coupon=None,
         "valid": True,
         "reason": "Stacking allowed"
     }
+
+
+if __name__ == "__main__":
+    from loyalty.models import Coupon
+
+    coupon = Coupon(code="SAVE10",type="percent_off",value=10,
+        valid_from=date(2026, 1, 1),valid_to=date(2027, 1, 1),
+        max_total_uses=100, per_customer_limit=2, stackable=True)
+    member_id = "M001"
+    coupon_redemptions = []
+    basket_total = 2000
+
+    print("\n--- Coupon Validation Demo ---")
+    try:
+        result = validate_coupon(coupon,member_id,coupon_redemptions,basket_total)
+        if result["valid"]:
+            print("Coupon is valid!")
+            print(f"Initial basket amount: Rs. {basket_total}")
+            print(f"Discount: Rs. {result['discount']}")
+            print(f"Final basket amount: Rs. {basket_total - result['discount']}")
+        else:
+            print("Coupon validation failed.")
+            print(f"Reason: {result['reason']}")
+
+    except Exception as error:
+        print("An error occurred during coupon validation.")
+        print(f"Error: {error}")
+
+    print("--- Coupon Stacking Demo ---")
+    stacking_result = validate_stacking(applied_coupons=[],new_coupon=coupon,
+                                    points_already_redeemed=False,redeeming_points=True)
+    if stacking_result["valid"]:
+        print("Coupon stacking allowed.")
+        print(stacking_result["reason"])
+    else:
+        print("Coupon stacking rejected.")
+        print(stacking_result["reason"])

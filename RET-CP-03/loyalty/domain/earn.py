@@ -14,3 +14,9 @@ def earn_points(grand_total:int, tax:int=10)->int:
     net_amount = grand_total - tax
     points = math.floor(net_amount / 100)
     return points
+
+
+if __name__ == "__main__":
+    earned = earn_points(15000, 1000)
+    print("Amount spent: 15000\nTax: 1000")
+    print("Points earned:", earned)
