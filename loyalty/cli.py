@@ -3,6 +3,7 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
+import re
 from typing import Callable, Optional
 from uuid import UUID, uuid4
 
@@ -28,6 +29,18 @@ from domain.tiers import calculate_member_tier, points_earned_in_last_12_months
 
 def _sha256(value: str) -> str:
     return hashlib.sha256(value.strip().lower().encode("utf-8")).hexdigest()
+
+
+def _normalise_mobile(raw: str) -> str:
+    cleaned = re.sub(r"[\s\-()]+", "", raw.strip())
+    digits = cleaned[1:] if cleaned.startswith("+") else cleaned
+    if not digits.isdigit():
+        raise ValueError("Invalid mobile number: digits only (e.g. 9876543210 or +919876543210).")
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    if not (10 <= len(digits) <= 15):
+        raise ValueError("Invalid mobile number: must be 10 to 15 digits.")
+    return digits
 
 
 def _parse_decimal(raw: str, default: Optional[Decimal] = None) -> Decimal:
@@ -113,7 +126,10 @@ def _find_member(members: list[Member], identifier: str) -> Optional[Member]:
                 return m
     except ValueError:
         pass
-    mobile_hash = _sha256(key)
+    try:
+        mobile_hash = _sha256(_normalise_mobile(key))
+    except ValueError:
+        return None
     for m in members:
         if m.mobile_hash == mobile_hash:
             return m
@@ -133,6 +149,7 @@ def main(
     def prompt_member() -> Optional[Member]:
         if not members:
             output_fn("No members registered yet. Please register a member first (option 1).")
+            ##output_fn("")
             return None
         ident = input_fn("Enter mobile number or member_id: ")
         member = _find_member(members, ident)
@@ -141,7 +158,7 @@ def main(
         return member
 
     while True:
-        output_fn("\n===== LOYALTY MANAGEMENT SYSTEM =====\n")
+        output_fn("\n===== LOYALTY MANAGEMENT SYSTEM =====\n\n")
         output_fn("1. Register Member")
         output_fn("2. Earn Points")
         output_fn("3. Redeem Points")
@@ -155,14 +172,18 @@ def main(
         output_fn("\n=====================================\n")
 
         choice = input_fn("Enter your choice: ").strip()
-        output_fn("")
 
         if choice == "1":
             mobile = input_fn("Mobile number: ").strip()
             if not mobile:
                 output_fn("Mobile number is required.")
                 continue
-            mobile_hash = _sha256(mobile)
+            try:
+                normalised_mobile = _normalise_mobile(mobile)
+            except ValueError as exc:
+                output_fn(str(exc))
+                continue
+            mobile_hash = _sha256(normalised_mobile)
             if any(m.mobile_hash == mobile_hash for m in members):
                 output_fn("Member with this mobile number is already registered.")
                 continue
