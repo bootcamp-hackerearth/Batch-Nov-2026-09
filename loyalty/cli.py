@@ -53,6 +53,28 @@ def _parse_date(raw: str, default: date) -> date:
     return date.fromisoformat(text)
 
 
+def _prompt_basket_items(
+    input_fn: Callable[[str], str],
+    output_fn: Callable[[str], None],
+) -> tuple[list[BasketItem], Decimal]:
+    count = int(input_fn("Number of distinct items in basket: ").strip())
+    if count <= 0:
+        raise ValueError("Number of items must be at least 1.")
+    items: list[BasketItem] = []
+    for i in range(1, count + 1):
+        sku_id = input_fn(f"Item {i} SKU ID (default ITEM-{i}): ").strip() or f"ITEM-{i}"
+        qty = int(input_fn(f"Item {i} qty: ").strip())
+        if qty <= 0:
+            raise ValueError("Quantity must be at least 1.")
+        unit_price = _parse_decimal(input_fn(f"Item {i} unit price (INR): "))
+        if unit_price < 0:
+            raise ValueError("Unit price cannot be negative.")
+        items.append(BasketItem(sku_id=sku_id, qty=qty, unit_price=unit_price))
+    basket_total = sum((item.unit_price * item.qty for item in items), Decimal("0.00"))
+    output_fn(f"Calculated basket total: {basket_total} INR")
+    return items, basket_total
+
+
 def _default_campaigns() -> dict[str, Campaign]:
     today = datetime.now(timezone.utc).date()
     return {
@@ -65,11 +87,17 @@ def _default_campaigns() -> dict[str, Campaign]:
     }
 
 
+
+BUY_X_GET_Y_RULES: dict[str, tuple[int, int]] = {
+    "B2G1": (2, 1),
+}
+
+
 def _default_coupons() -> dict[str, Coupon]:
     today = datetime.now(timezone.utc).date()
     start = date(today.year, 1, 1)
     end = date(today.year, 12, 31)
-    return {
+    coupons = {
         "SAVE10": Coupon(
             code="SAVE10",
             type="percent_off",
@@ -88,16 +116,6 @@ def _default_coupons() -> dict[str, Coupon]:
             max_total_uses=100,
             campaign_id="CAMP-1",
         ),
-        "B2G1": Coupon(
-            code="B2G1",
-            type="buy_x_get_y",
-            value=Decimal("2"),
-            valid_from=start,
-            valid_to=end,
-            max_total_uses=100,
-            stackable=True,
-            campaign_id="CAMP-1",
-        ),
         "STACK50": Coupon(
             code="STACK50",
             type="fixed_off",
@@ -109,6 +127,18 @@ def _default_coupons() -> dict[str, Coupon]:
             campaign_id="CAMP-1",
         ),
     }
+    for code, (buy_x, _) in BUY_X_GET_Y_RULES.items():
+        coupons[code] = Coupon(
+            code=code,
+            type="buy_x_get_y",
+            value=Decimal(buy_x),
+            valid_from=start,
+            valid_to=end,
+            max_total_uses=100,
+            stackable=True,
+            campaign_id="CAMP-1",
+        )
+    return coupons
 
 
 def _find_member(members: list[Member], identifier: str) -> Optional[Member]:
@@ -263,12 +293,11 @@ def main(
                 output_fn("Unknown coupon code.")
                 continue
             try:
-                basket_total = _parse_decimal(input_fn("Basket total (INR): "))
                 items: list[BasketItem] = []
                 if coupon.type == "buy_x_get_y":
-                    qty = int(input_fn("Total item qty in basket: ").strip())
-                    unit_price = _parse_decimal(input_fn("Cheapest item unit price (INR): "))
-                    items.append(BasketItem(sku_id="ITEM-1", qty=qty, unit_price=unit_price))
+                    items, basket_total = _prompt_basket_items(input_fn, output_fn)
+                else:
+                    basket_total = _parse_decimal(input_fn("Basket total (INR): "))
                 other_raw = input_fn("Other coupon codes on basket (comma-separated, optional): ").strip()
                 other_coupons = [
                     coupons[c.strip().upper()]
@@ -279,6 +308,7 @@ def main(
                 output_fn(f"Error: {exc}")
                 continue
 
+            buy_x, get_y = BUY_X_GET_Y_RULES.get(coupon.code, (None, 1))
             res = validate_coupon(
                 coupon,
                 member.member_id,
@@ -286,6 +316,8 @@ def main(
                 items=items,
                 other_coupons=other_coupons,
                 redemptions=redemptions,
+                buy_x=buy_x,
+                get_y=get_y,
             )
             if res.valid:
                 output_fn(f"Coupon valid! Discount: {res.discount_inr} INR")
@@ -305,17 +337,25 @@ def main(
             txn_raw = input_fn("Transaction UUID (press Enter to generate): ").strip()
             try:
                 txn_id = UUID(txn_raw) if txn_raw else uuid4()
-                basket_total = _parse_decimal(input_fn("Basket total (INR): "))
                 items = []
                 if coupon.type == "buy_x_get_y":
-                    qty = int(input_fn("Total item qty in basket: ").strip())
-                    unit_price = _parse_decimal(input_fn("Cheapest item unit price (INR): "))
-                    items.append(BasketItem(sku_id="ITEM-1", qty=qty, unit_price=unit_price))
+                    items, basket_total = _prompt_basket_items(input_fn, output_fn)
+                else:
+                    basket_total = _parse_decimal(input_fn("Basket total (INR): "))
             except (ValueError, InvalidOperation) as exc:
                 output_fn(f"Error: {exc}")
                 continue
 
-            val = validate_coupon(coupon, member.member_id, basket_total, items=items, redemptions=redemptions)
+            buy_x, get_y = BUY_X_GET_Y_RULES.get(coupon.code, (None, 1))
+            val = validate_coupon(
+                coupon,
+                member.member_id,
+                basket_total,
+                items=items,
+                redemptions=redemptions,
+                buy_x=buy_x,
+                get_y=get_y,
+            )
             if not val.valid:
                 output_fn(f"Cannot redeem coupon: {val.reason}")
                 continue
