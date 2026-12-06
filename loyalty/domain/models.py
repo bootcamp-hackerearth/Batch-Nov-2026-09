@@ -1,4 +1,3 @@
-"""Domain models for loyalty database tables (TDD Section 13)."""
 
 from datetime import date, datetime, timezone
 from decimal import Decimal

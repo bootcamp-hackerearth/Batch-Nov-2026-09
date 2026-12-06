@@ -141,7 +141,7 @@ def main(
         return member
 
     while True:
-        output_fn("\n===== LOYALTY MANAGEMENT SYSTEM =====")
+        output_fn("\n===== LOYALTY MANAGEMENT SYSTEM =====\n")
         output_fn("1. Register Member")
         output_fn("2. Earn Points")
         output_fn("3. Redeem Points")
@@ -155,6 +155,7 @@ def main(
         output_fn("\n=====================================\n")
 
         choice = input_fn("Enter your choice: ").strip()
+        output_fn("")
 
         if choice == "1":
             mobile = input_fn("Mobile number: ").strip()
