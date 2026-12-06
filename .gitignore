@@ -1,0 +1,22 @@
+# Environment variables and secrets
+.env
+.env.local
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing cache
+.pytest_cache/
+.mypy_cache/
+
+# VS Code settings
+.vscode/
+
+# Log files
+*.log
