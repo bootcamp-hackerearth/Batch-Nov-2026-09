@@ -3,12 +3,3 @@ __pycache__/
 *.pyc
 .venv/
 venv/
-tests/unit/test_redeem.py
-tests/unit/test_earn.py
-tests/unit/test_coupons.py
-tests/unit/test_tiers.py
-tests/unit/test_coupon_stacking.py
-tests/unit/test_coupon_validation.py
-tests/unit/test_coupon_discount.py
-tests/unit/test_expiry.py
-tests/unit/test_rules.py

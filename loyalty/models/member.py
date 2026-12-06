@@ -9,7 +9,7 @@ class LoyaltyMember:
         member_id=None,
         mobile_hash=None,
         email_hash=None,
-        tier="BRONZE",
+        tier="Silver",
         created_at=None
     ):
         self.member_id = member_id or  uuid.uuid4()
