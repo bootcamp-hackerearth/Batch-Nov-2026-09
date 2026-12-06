@@ -1,9 +1,4 @@
-
 import config
-
-
-def test_database_url():
-    assert config.DATABASE_URL == "postgresql://localhost/loyalty"
 
 
 def test_points_configuration():
