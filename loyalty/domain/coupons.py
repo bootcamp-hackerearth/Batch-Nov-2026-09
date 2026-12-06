@@ -10,6 +10,11 @@ from domain.models import Coupon, CouponRedemption
 
 CouponStatus = Literal["draft", "active", "exhausted", "expired"]
 
+MIN_BASKET_INR: dict[str, Decimal] = {
+    "percent_off": Decimal("500"),
+    "fixed_off": Decimal("500"),
+}
+
 
 class CouponRedemptionError(Exception):
     """Raised when coupon redemption violates limits or UNIQUE(code, txn_id) (409)."""
@@ -131,7 +136,7 @@ def validate_coupon(
     other_coupons: Sequence[Coupon] = (),
     redemptions: Sequence[CouponRedemption] = (),
     today: Optional[date] = None,
-    min_basket_inr: Decimal = Decimal("0"),
+    min_basket_inr: Optional[Decimal] = None,
     buy_x: Optional[int] = None,
     get_y: int = 1,
 ) -> CouponValidationResult:
@@ -153,7 +158,12 @@ def validate_coupon(
         return CouponValidationResult(valid=False, discount_inr=Decimal("0.00"), reason="limit reached")
 
     # Minimum basket check (F-06)
-    if basket_total_inr < min_basket_inr:
+    required_min_basket = (
+        min_basket_inr
+        if min_basket_inr is not None
+        else MIN_BASKET_INR.get(coupon.type, Decimal("0"))
+    )
+    if basket_total_inr < required_min_basket:
         return CouponValidationResult(valid=False, discount_inr=Decimal("0.00"), reason="minimum basket not met")
 
     # Step 4: Stacking rule (R-05 / F-05)
