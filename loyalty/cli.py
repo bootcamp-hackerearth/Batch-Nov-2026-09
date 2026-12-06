@@ -3,7 +3,6 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
-import re
 from typing import Callable, Optional
 from uuid import UUID, uuid4
 
@@ -32,15 +31,12 @@ def _sha256(value: str) -> str:
 
 
 def _normalise_mobile(raw: str) -> str:
-    cleaned = re.sub(r"[\s\-()]+", "", raw.strip())
-    digits = cleaned[1:] if cleaned.startswith("+") else cleaned
-    if not digits.isdigit():
-        raise ValueError("Invalid mobile number: digits only (e.g. 9876543210 or +919876543210).")
-    if len(digits) == 12 and digits.startswith("91"):
-        digits = digits[2:]
-    if not (10 <= len(digits) <= 15):
-        raise ValueError("Invalid mobile number: must be 10 to 15 digits.")
-    return digits
+    cleaned = raw.strip()
+    if cleaned.startswith("+91"):
+        cleaned = cleaned[3:].strip()
+    if not (cleaned.isdigit() and len(cleaned) == 10):
+        raise ValueError("Invalid mobile number: enter exactly 10 digits (with optional +91).")
+    return cleaned
 
 
 def _parse_decimal(raw: str, default: Optional[Decimal] = None) -> Decimal:
