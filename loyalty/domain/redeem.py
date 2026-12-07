@@ -1,7 +1,7 @@
 
 from decimal import Decimal
 
-import config
+from loyalty import config
 
 
 def redeem_points_fifo(earn_entries, points_to_redeem, today):

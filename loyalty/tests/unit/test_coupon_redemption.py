@@ -3,7 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from domain.models import CouponRedemption
+from loyalty.domain.models import CouponRedemption
 
 
 def test_coupon_redemption_creation():

@@ -1,7 +1,7 @@
 from datetime import date
 import pytest
 
-from domain.tiers import calculate_member_tier
+from loyalty.domain.tiers import calculate_member_tier
 
 
 def sample_earn_entries():

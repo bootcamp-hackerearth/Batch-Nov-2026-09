@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from domain.redeem import redeem_points_fifo
+from loyalty.domain.redeem import redeem_points_fifo
 
 
 def sample_earn_entries():

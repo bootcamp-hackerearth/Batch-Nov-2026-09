@@ -1,7 +1,7 @@
 
 from datetime import date
 
-from domain.expiry import ExpiryJob
+from loyalty.domain.expiry import ExpiryJob
 
 
 def sample_earn_entries():

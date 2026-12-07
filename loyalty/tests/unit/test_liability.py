@@ -2,8 +2,8 @@
 from datetime import date
 from decimal import Decimal
 
-from domain.models import Campaign
-from domain.liability import calculate_campaign_liability
+from loyalty.domain.models import Campaign
+from loyalty.domain.liability import calculate_campaign_liability
 
 
 def sample_campaign():

@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from domain.coupons import validate_coupon
+from loyalty.domain.coupons import validate_coupon
 
 
 def sample_coupon():

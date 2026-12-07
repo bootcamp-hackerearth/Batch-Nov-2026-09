@@ -1,5 +1,5 @@
 
-from domain.earn import calculate_earn_points
+from loyalty.domain.earn import calculate_earn_points
 
 
 def test_earn_points_t01():

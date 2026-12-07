@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from domain.models import Campaign
+from loyalty.domain.models import Campaign
 
 
 def test_campaign_creation():

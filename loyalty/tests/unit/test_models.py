@@ -5,7 +5,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from domain.models import Member, PointsLedger
+from loyalty.domain.models import Member, PointsLedger
 
 
 # Member tests

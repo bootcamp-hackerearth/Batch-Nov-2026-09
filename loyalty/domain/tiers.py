@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Iterable
 
-import config
+from loyalty import config
 
 
 def calculate_member_tier(

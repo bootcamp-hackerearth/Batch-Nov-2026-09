@@ -1,5 +1,7 @@
-import config
+from loyalty import config
 
+def test_database_configuration():
+    assert config.DATABASE_URL == "postgresql://localhost/loyalty"
 
 def test_points_configuration():
     assert config.POINTS_PER_100_INR == 1

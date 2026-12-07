@@ -1,5 +1,5 @@
 
-from domain.coupons import validate_coupon_stacking
+from loyalty.domain.coupons import validate_coupon_stacking
 
 
 def test_main_coupon_with_stackable_coupon_allowed():

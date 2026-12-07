@@ -2,12 +2,12 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from domain.earn import calculate_earn_points
-from domain.tiers import calculate_member_tier
-from domain.coupons import validate_coupon, validate_coupon_stacking
-from domain.expiry import ExpiryJob
-from domain.liability import calculate_campaign_liability
-from domain.models import Campaign
+from loyalty.domain.earn import calculate_earn_points
+from loyalty.domain.tiers import calculate_member_tier
+from loyalty.domain.coupons import validate_coupon, validate_coupon_stacking
+from loyalty.domain.expiry import ExpiryJob
+from loyalty.domain.liability import calculate_campaign_liability
+from loyalty.domain.models import Campaign
 
 
 # In-memory storage
@@ -153,6 +153,9 @@ def earn_points():
     except ValueError:
         print("Please enter valid numbers.")
         return
+
+    finally:
+     print("Earn points input process completed.")
 
     points = calculate_earn_points(total, tax)
     today = date.today()

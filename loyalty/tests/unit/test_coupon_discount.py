@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from domain.coupons import (
+from loyalty.domain.coupons import (
     BaseCoupon,
     PercentOffCoupon,
     FixedOffCoupon,
