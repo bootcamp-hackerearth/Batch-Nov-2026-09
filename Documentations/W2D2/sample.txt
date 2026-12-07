@@ -1,0 +1,4 @@
+Python is a versatile programming language. Python is widely used in web development,
+data science, automation, and artificial intelligence. Many developers love Python
+because Python has clean syntax and a rich standard library. With Python, you can
+build small scripts or large applications quickly and cleanly.

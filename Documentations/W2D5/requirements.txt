@@ -1,0 +1,1 @@
+# W2D5 project dependencies (standard library only)
