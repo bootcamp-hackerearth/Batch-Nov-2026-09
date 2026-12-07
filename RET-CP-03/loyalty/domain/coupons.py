@@ -108,15 +108,15 @@ def validate_stacking(applied_coupons, new_coupon=None,
         return {"valid": False,
             "reason": "Points redemption already applied"}
 
-    # Count non-stackable percent_off and fixed_off coupons
+    # Count non-stackable percent_off and fixed_off and buy_x_get_y coupons
     non_stackable_count = 0
     for coupon in applied_coupons:
-        if (coupon.type in ("percent_off", "fixed_off") and not coupon.stackable):
+        if (coupon.type in ("percent_off", "fixed_off","buy_x_get_y") and not coupon.stackable):
             non_stackable_count += 1
 
     # Include the new coupon in the count
     if new_coupon is not None:
-        if (new_coupon.type in ("percent_off", "fixed_off")
+        if (new_coupon.type in ("percent_off", "fixed_off","buy_x_get_y")
             and not new_coupon.stackable):
             non_stackable_count += 1
 
