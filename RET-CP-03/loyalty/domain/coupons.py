@@ -65,16 +65,16 @@ def validate_coupon(coupon,member_id,coupon_redemptions,basket_total,
     # Check stacking rule
     non_stackable_count = 0
     for applied_coupon in applied_coupons:
-        if ( applied_coupon.type in ("percent_off", "fixed_off")
+        if ( applied_coupon.type in ("percent_off", "fixed_off","buy_x_get_y")
             and not applied_coupon.stackable):
             non_stackable_count += 1
 
-    if (coupon.type in ("percent_off", "fixed_off") and not coupon.stackable):
+    if (coupon.type in ("percent_off", "fixed_off","buy_x_get_y") and not coupon.stackable):
         non_stackable_count += 1
 
     if non_stackable_count > 1:
         return {"valid": False, "discount": 0,
-            "reason": "Only one non-stackable percent_off or fixed_off coupon is allowed"}
+            "reason": "Only one non-stackable coupon is allowed"}
 
     # Calculate discount
     match coupon.type:
