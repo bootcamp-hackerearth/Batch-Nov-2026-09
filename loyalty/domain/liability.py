@@ -63,13 +63,11 @@ def calculate_coupon_liability(
         valid_to = to_date(coupon.valid_to)
         if valid_to is not None and today > valid_to:
             continue
-
         issued_units = 1 if coupon.max_total_uses is None else coupon.max_total_uses
         used = sum(1 for r in redemptions if r.code == coupon.code)
         outstanding = max(0, issued_units - used)
         if outstanding == 0:
             continue
-
         if coupon.type == "fixed_off":
             unit_value = to_decimal(coupon.value, "coupon value")
         elif coupon.code in estimates:
@@ -80,18 +78,13 @@ def calculate_coupon_liability(
             raise InvalidInputError("coupon value cannot be negative")
 
         total += unit_value * outstanding
-
     return total
-
-
 def calculate_campaign_liability(
     campaign_id, ledger, issued_coupons, redemptions, now=None, estimated_values=None
 ):
     return calculate_points_liability(campaign_id, ledger, now) + calculate_coupon_liability(
         campaign_id, issued_coupons, redemptions, now, estimated_values
     )
-
-
 def calculate_budget_usage(liability, campaign):
     """R-07: alert when liability >= alert_threshold_pct of budget_inr (default 80)."""
     liability = to_decimal(liability, "liability")

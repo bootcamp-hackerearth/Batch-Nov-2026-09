@@ -8,7 +8,6 @@ from domain.utils import to_decimal
 
 TIER_RULES = [(GOLD_THRESHOLD, "Gold"), (PLATINUM_THRESHOLD, "Platinum")]
 
-
 def calculate_tier(qualifying_amount, tier_rules=None):
     """Silver by default, Gold >= 5,000, Platinum >= 20,000 points."""
     points = to_decimal(qualifying_amount, "qualifying amount")
@@ -41,8 +40,6 @@ def get_qualifying_points(ledger, member_id, now=None):
         and e.points > 0
         and cutoff <= e.created_at <= now
     )
-
-
 def calculate_member_tier(member, ledger, now=None):
     """`member` may be a LoyaltyMember or just a member_id."""
     member_id = getattr(member, "member_id", member)
