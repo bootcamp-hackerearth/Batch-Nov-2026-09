@@ -92,28 +92,34 @@ while True:
 
     try:
 
-        # Register member
+       
         if choice == "1":
 
-            member_id = input("Enter Member ID: ").strip()
+            mobile = input("Enter mobile number: ").strip()
+            email = input("Enter email (optional): ").strip()
 
-            if not member_id:
-                raise ValueError("Member ID is required")
+            mobile_hash = Member.hash_mobile(mobile)
 
-            if member_id in members:
-                print("Member already exists")
+            if any(
+                member.mobile_hash == mobile_hash
+                for member in members.values()
+            ):
+                print("Member already registered")
                 continue
 
-            members[member_id] = Member(
-                member_id,
-                "sample_mobile_hash",
-                "sample_email_hash"
+            member = Member.register(
+                mobile,
+                email or None
             )
 
+            member_id = member.member_id
+
+            members[member_id] = member
             entries[member_id] = []
 
             print("Member registered successfully")
-            print("Default Tier: Silver")
+            print("Member ID:", member_id)
+            print("Default Tier:", member.tier)
 
         # Member details
         elif choice == "2":
