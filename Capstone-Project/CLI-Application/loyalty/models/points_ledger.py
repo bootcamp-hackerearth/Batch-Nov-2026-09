@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta, timezone, date
 from uuid import uuid4
 
+from loyalty.exceptions import InvalidLedgerEntryError
 from loyalty.config import EXPIRY_DAYS
 
 
@@ -58,21 +59,29 @@ class PointsLedger:
         }
 
         if entry_type not in valid_types:
-            raise ValueError("Invalid ledger entry type")
+            raise InvalidLedgerEntryError(
+                "Invalid ledger entry type"
+            )
 
         if type(points) is not int:
-            raise ValueError("Points must be an integer")
+            raise InvalidLedgerEntryError(
+                "Points must be an integer"
+            )
 
         if entry_type == "earn" and points <= 0:
-            raise ValueError("Earn points must be positive")
+            raise InvalidLedgerEntryError(
+                "Earn points must be positive"
+            )
 
         if entry_type in {"redeem", "expire"} and points >= 0:
-            raise ValueError(
+            raise InvalidLedgerEntryError(
                 "Redeem and expire points must be negative"
             )
 
         if entry_type == "reverse" and points == 0:
-            raise ValueError("Reverse points cannot be zero")
+            raise InvalidLedgerEntryError(
+                "Reverse points cannot be zero"
+            )
 
         entry = cls(
             entry_id=str(uuid4()),

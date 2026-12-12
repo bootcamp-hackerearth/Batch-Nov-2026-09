@@ -3,6 +3,8 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from loyalty.exceptions import DuplicateTransactionError
+
 
 class CouponRedemption:
     """Represents a coupon usage record."""
@@ -86,7 +88,7 @@ class CouponRedemptionStore:
         key = redemption.unique_key()
 
         if key in self.records:
-            raise ValueError(
+            raise DuplicateTransactionError(
                 "Coupon already redeemed for this transaction"
             )
 

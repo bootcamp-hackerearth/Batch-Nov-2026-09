@@ -1,3 +1,6 @@
+from loyalty.utils.decorators import log_execution
+
+@log_execution
 def validate_coupon(
     coupon,
     basket_total,
