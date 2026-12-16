@@ -1,0 +1,1 @@
+from loyalty.models.member import Member
