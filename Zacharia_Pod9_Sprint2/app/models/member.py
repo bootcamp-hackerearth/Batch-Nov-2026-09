@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from sqlalchemy import CHAR, CheckConstraint, String, TIMESTAMP, UniqueConstraint, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import Base
+
+if TYPE_CHECKING:
+    from app.models.coupon_redemption import CouponRedemption
+    from app.models.points_ledger import PointsLedger
 
 VALID_TIERS = ("Silver", "Gold", "Platinum")
 
@@ -51,6 +56,16 @@ class Member(Base):
         nullable=False,
         default=_utcnow,
         server_default=text("CURRENT_TIMESTAMP"),
+    )
+
+    ledger_entries: Mapped[list[PointsLedger]] = relationship(
+        back_populates="member",
+        cascade="save-update, merge",
+        order_by="PointsLedger.created_at",
+    )
+    coupon_redemptions: Mapped[list[CouponRedemption]] = relationship(
+        back_populates="member",
+        cascade="save-update, merge",
     )
 
     def to_dict(self) -> dict[str, str | None]:
