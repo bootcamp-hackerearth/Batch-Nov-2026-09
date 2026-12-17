@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Loyalty Analytics and Reporting - P1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Application Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5002/health",
+          "protocol": "http",
+          "host": ["127.0.0.1"],
+          "port": "5002",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Database Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5002/health/db",
+          "protocol": "http",
+          "host": ["127.0.0.1"],
+          "port": "5002",
+          "path": ["health", "db"]
+        }
+      }
+    },
+    {
+      "name": "Member Activity Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5002/api/v1/reports/members",
+          "protocol": "http",
+          "host": ["127.0.0.1"],
+          "port": "5002",
+          "path": ["api", "v1", "reports", "members"]
+        }
+      }
+    }
+  ]
+}
