@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, app, jsonify
 from flask_cors import CORS
 
 from sqlalchemy import text
@@ -8,6 +8,7 @@ from werkzeug.exceptions import HTTPException
 
 from loyalty.config import DevelopmentConfig
 from loyalty.extensions import db, migrate
+
 
 
 def create_app(config_class=DevelopmentConfig):
@@ -117,6 +118,8 @@ def create_app(config_class=DevelopmentConfig):
     from loyalty.jobs.tiers import recalculate_tiers_command
 
     app.cli.add_command(recalculate_tiers_command)
+    from loyalty.api.coupons import coupons_bp
 
+    app.register_blueprint(coupons_bp)
     # Return configured application
     return app
