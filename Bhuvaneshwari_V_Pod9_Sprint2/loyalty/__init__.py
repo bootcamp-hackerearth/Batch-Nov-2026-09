@@ -121,5 +121,8 @@ def create_app(config_class=DevelopmentConfig):
     from loyalty.api.coupons import coupons_bp
 
     app.register_blueprint(coupons_bp)
+    from loyalty.jobs.expiry import run_expiry_command
+
+    app.cli.add_command(run_expiry_command)
     # Return configured application
     return app
