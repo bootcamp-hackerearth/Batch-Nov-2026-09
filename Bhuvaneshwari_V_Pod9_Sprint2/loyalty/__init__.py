@@ -1,7 +1,10 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
+
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+
+from werkzeug.exceptions import HTTPException
 
 from loyalty.config import DevelopmentConfig
 from loyalty.extensions import db, migrate
@@ -12,7 +15,7 @@ def create_app(config_class=DevelopmentConfig):
     # Create Flask application
     app = Flask(__name__)
 
-    # Load configuration
+    # Load configuration settings
     app.config.from_object(config_class)
 
     # Initialize SQLAlchemy
@@ -33,6 +36,14 @@ def create_app(config_class=DevelopmentConfig):
             }
         }
     )
+    from loyalty.api.loyalty import loyalty_bp
+
+    app.register_blueprint(loyalty_bp)
+    # Import Member Blueprint
+    from loyalty.api.members import members_bp
+
+    # Register Member Blueprint
+    app.register_blueprint(members_bp)
 
     # Application health endpoint
     @app.get("/health")
@@ -49,6 +60,7 @@ def create_app(config_class=DevelopmentConfig):
     def database_health():
 
         try:
+
             db.session.execute(text("SELECT 1"))
 
             return jsonify({
@@ -67,4 +79,41 @@ def create_app(config_class=DevelopmentConfig):
                 "database": "connection failed"
             }), 503
 
+    # Common HTTP error handler
+    @app.errorhandler(HTTPException)
+    def handle_http_error(error):
+
+        response = error.get_response()
+
+        response.set_data(
+            app.json.dumps({
+                "error": {
+                    "code": error.name.upper().replace(" ", "_"),
+                    "message": error.description
+                }
+            })
+        )
+
+        response.content_type = "application/json"
+
+        return response
+
+    # Common unexpected database error handler
+    @app.errorhandler(SQLAlchemyError)
+    def handle_database_error(error):
+
+        db.session.rollback()
+
+        app.logger.exception(
+            "Unexpected database error"
+        )
+
+        return jsonify({
+            "error": {
+                "code": "DATABASE_ERROR",
+                "message": "Database operation failed"
+            }
+        }), 500
+
+    # Return configured application
     return app
