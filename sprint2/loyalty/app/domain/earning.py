@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -13,8 +14,11 @@ class PointsCalculator:
 
     def points_for(self, net_amount: Decimal) -> int:
         if net_amount < 0:
-            raise UnprocessableError("net amount cannot be negative",
-                                     {"net_amount_inr": float(net_amount)})
+            raise UnprocessableError(
+                "net amount cannot be negative",
+                {"net_amount_inr": float(net_amount)}
+            )
+
         return int(net_amount // Decimal(100)) * self._rate
 
 
@@ -32,7 +36,10 @@ class ExpiryPolicy:
 class EarnResult:
     points_earned: int
     balance: int
-    created: bool            # False when the request was a repeat (or earned 0 points)
+    created: bool
 
     def to_dict(self):
-        return {"points_earned": self.points_earned, "balance": self.balance}
+        return {
+            "points_earned": self.points_earned,
+            "balance": self.balance
+        }

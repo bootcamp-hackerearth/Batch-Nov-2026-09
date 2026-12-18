@@ -1,3 +1,4 @@
+
 from abc import ABC, abstractmethod
 from typing import List
 
@@ -13,23 +14,29 @@ class RedemptionRule(ABC):
 
 
 class MinimumPointsRule(RedemptionRule):
+
     def __init__(self, minimum: int):
         self._minimum = minimum
 
     def check(self, points):
         if points < self._minimum:
-            raise UnprocessableError(f"minimum redemption is {self._minimum} points",
-                                     {"points": points, "minimum": self._minimum})
+            raise UnprocessableError(
+                f"minimum redemption is {self._minimum} points",
+                {"points": points, "minimum": self._minimum}
+            )
 
 
 class MultipleOfRule(RedemptionRule):
+
     def __init__(self, step: int):
         self._step = step
 
     def check(self, points):
         if points % self._step != 0:
-            raise UnprocessableError(f"points must be a multiple of {self._step}",
-                                     {"points": points, "multiple_of": self._step})
+            raise UnprocessableError(
+                f"points must be a multiple of {self._step}",
+                {"points": points, "multiple_of": self._step}
+            )
 
 
 class RedemptionPolicy:
