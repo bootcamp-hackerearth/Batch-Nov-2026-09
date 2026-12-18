@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from sqlalchemy import select, func, case
+from sqlalchemy.orm import aliased
 
 from app.errors import NotFoundError
 
@@ -122,6 +123,21 @@ class LedgerRepository(BaseRepository):
             grouped[entry.member_id].append(entry)
 
         return grouped
+
+
+    def members_with_expired_earns(self, today):
+        """Members with an expired earn entry that has no expire entry yet (correlated NOT EXISTS)."""
+        expire = aliased(PointsLedger)
+        already = (select(expire.entry_id)
+                   .where(expire.member_id == PointsLedger.member_id,
+                          expire.entry_type == "expire",
+                          expire.source_ref == PointsLedger.entry_id)
+                   .correlate(PointsLedger))
+        stmt = (select(PointsLedger.member_id).distinct()
+                .where(PointsLedger.entry_type == "earn",
+                       PointsLedger.expires_at < today,
+                       ~already.exists()))
+        return list(self._session.execute(stmt).scalars())
 
 
 # -------------------------

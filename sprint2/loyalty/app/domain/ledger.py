@@ -106,3 +106,9 @@ class LedgerReplay:
             if b.campaign_id == campaign_id
             and not b.is_expired(now)
         )
+
+
+    def expired_unspent(self, now: datetime):
+        """Earn buckets whose expiry date has passed and still hold points (F-07)."""
+        return [b for b in self._buckets.values()
+                if b.expires_at is not None and b.is_expired(now) and b.remaining > 0]

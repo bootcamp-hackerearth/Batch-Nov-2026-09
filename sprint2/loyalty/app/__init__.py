@@ -26,4 +26,6 @@ def create_app(config_name=None):
     from app.blueprints.campaigns import campaigns_bp
     app.register_blueprint(campaigns_bp)
 
+    register_error_handlers(app)      # <- the missing line
+
     return app

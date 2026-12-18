@@ -20,17 +20,14 @@ class BaseConfig:
     TIER_WINDOW_DAYS = int(os.environ.get("TIER_WINDOW_DAYS", 365))   # "last 12 months"
     JOB_TOKEN = os.environ.get("JOB_TOKEN")
 
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_size": 32, "max_overflow": 16, "pool_pre_ping": True}
+
 class DevelopmentConfig(BaseConfig):
     DEBUG = True
 
-
 class TestingConfig(BaseConfig):
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "TEST_DATABASE_URL",
-        BaseConfig.SQLALCHEMY_DATABASE_URI
-    )
-
+    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL")   # no fallback on purpose
 
 class ProductionConfig(BaseConfig):
     DEBUG = False
