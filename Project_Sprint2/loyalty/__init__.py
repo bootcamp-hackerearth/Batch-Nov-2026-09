@@ -3,6 +3,8 @@ from config import DevelopmentConfig
 from loyalty.extensions import db, migrate, cors
 
 def create_app(config_class=DevelopmentConfig):
+    from loyalty import models
+    
     app = Flask(__name__)
     app.config.from_object(config_class)
 
