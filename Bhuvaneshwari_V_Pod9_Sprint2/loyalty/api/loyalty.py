@@ -11,9 +11,7 @@ from flask import (
 from sqlalchemy import select
 
 from loyalty.extensions import db
-
 from loyalty.models.member import Member
-
 from loyalty.models.points_ledger import PointsLedger
 
 from loyalty.domain.earn import (
@@ -23,10 +21,16 @@ from loyalty.domain.earn import (
 
 from loyalty.domain.balance import (
     calculate_balance,
+    get_balance_summary,
     LedgerConsistencyError
 )
 
+from loyalty.domain.redeem import (
+    validate_redemption_points,
+    calculate_redemption_value
+)
 
+# Create the loyalty Blueprint
 loyalty_bp = Blueprint(
     "loyalty_api",
     __name__,
@@ -34,6 +38,7 @@ loyalty_bp = Blueprint(
 )
 
 
+# Common JSON error response
 def error_response(code, message, status, field=None):
 
     error = {
@@ -48,6 +53,10 @@ def error_response(code, message, status, field=None):
         "error": error
     }), status
 
+
+# ==========================================
+# FUNCTIONALITY 1: EARN POINTS
+# ==========================================
 
 @loyalty_bp.post("/earn")
 def earn_points():
@@ -110,6 +119,7 @@ def earn_points():
             "net_amount_inr"
         )
 
+    # Calculate earned points
     try:
 
         points_earned = calculate_earned_points(
@@ -129,7 +139,7 @@ def earn_points():
 
     try:
 
-        # Start a database transaction
+        # Start database transaction
         with db.session.begin():
 
             # Find and lock the member row
@@ -139,6 +149,7 @@ def earn_points():
                 .with_for_update()
             ).scalar_one_or_none()
 
+            # Check member existence
             if member is None:
 
                 return error_response(
@@ -147,8 +158,7 @@ def earn_points():
                     404
                 )
 
-            # Check whether this earning transaction
-            # has already been recorded
+            # Check for duplicate earning transaction
             existing_entry = db.session.execute(
                 select(PointsLedger).where(
                     PointsLedger.member_id == member_id,
@@ -157,19 +167,20 @@ def earn_points():
                 )
             ).scalar_one_or_none()
 
-            # Retrieve member's transaction history
+            # Retrieve member transaction history
             ledger_entries = db.session.execute(
                 select(PointsLedger).where(
                     PointsLedger.member_id == member_id
                 )
             ).scalars().all()
 
+            # Calculate current balance
             current_balance = calculate_balance(
                 ledger_entries,
                 today
             )
 
-            # Idempotent response
+            # Return existing result for duplicate request
             if existing_entry is not None:
 
                 return jsonify({
@@ -177,38 +188,30 @@ def earn_points():
                     "balance": current_balance
                 }), 200
 
-            # Create a new ledger transaction
+            # Create a new earning ledger entry
             entry = PointsLedger(
-
                 entry_id=str(uuid4()),
-
                 member_id=member_id,
-
                 entry_type="earn",
-
                 points=points_earned,
-
                 source_ref=source_ref,
-
                 campaign_id=None,
-
                 expires_at=calculate_expiry_date(today)
             )
 
+            # Add the entry to the database session
             db.session.add(entry)
 
-            # Verify INSERT before completing transaction
+            # Execute the pending INSERT
             db.session.flush()
 
+            # Calculate updated balance
             new_balance = current_balance + points_earned
 
         # Transaction commits automatically
         return jsonify({
-
             "points_earned": points_earned,
-
             "balance": new_balance
-
         }), 201
 
     except LedgerConsistencyError:
@@ -222,3 +225,280 @@ def earn_points():
             "Unable to calculate points balance",
             500
         )
+
+
+# ==========================================
+# FUNCTIONALITY 2: CHECK POINTS BALANCE
+# ==========================================
+
+@loyalty_bp.get("/members/<uuid:member_id>/balance")
+def check_balance(member_id):
+
+    # Convert UUID object into string
+    member_id = str(member_id)
+
+    try:
+
+        # Retrieve member and ledger entries using LEFT JOIN
+        rows = db.session.execute(
+            select(Member, PointsLedger)
+            .outerjoin(
+                PointsLedger,
+                Member.member_id == PointsLedger.member_id
+            )
+            .where(
+                Member.member_id == member_id
+            )
+        ).all()
+
+        # Check whether the member exists
+        if not rows:
+
+            return error_response(
+                "MEMBER_NOT_FOUND",
+                "Member does not exist",
+                404
+            )
+
+        # Retrieve member object
+        member = rows[0][0]
+
+        # Extract valid ledger objects
+        ledger_entries = [
+            entry
+            for _, entry in rows
+            if entry is not None
+        ]
+
+        # Calculate balance and upcoming expiry
+        summary = get_balance_summary(
+            ledger_entries
+        )
+
+        # Return balance information
+        return jsonify({
+            "balance": summary["balance"],
+            "tier": member.tier,
+            "expiring_30d": summary["expiring_30d"]
+        }), 200
+
+    except LedgerConsistencyError:
+
+        current_app.logger.exception(
+            "Unable to calculate member balance"
+        )
+
+        return error_response(
+            "LEDGER_ERROR",
+            "Unable to calculate points balance",
+            500
+        )
+    # ==========================================
+# FUNCTIONALITY 3: REDEEM POINTS
+# ==========================================
+
+@loyalty_bp.post("/redeem")
+def redeem_points():
+
+    data = request.get_json(silent=True)
+
+    # Validate JSON request
+    if not isinstance(data, dict):
+
+        return error_response(
+            "VALIDATION_ERROR",
+            "Request body must be a JSON object",
+            400
+        )
+
+    # Validate member ID
+    member_id = data.get("member_id")
+
+    try:
+
+        if not isinstance(member_id, str):
+            raise ValueError
+
+        member_id = str(UUID(member_id))
+
+    except ValueError:
+
+        return error_response(
+            "VALIDATION_ERROR",
+            "A valid member_id is required",
+            400,
+            "member_id"
+        )
+
+    # Validate transaction reference
+    source_ref = data.get("source_ref")
+
+    if (
+        not isinstance(source_ref, str)
+        or not source_ref.strip()
+        or len(source_ref.strip()) > 100
+    ):
+
+        return error_response(
+            "VALIDATION_ERROR",
+            "source_ref must contain 1 to 100 characters",
+            400,
+            "source_ref"
+        )
+
+    source_ref = source_ref.strip()
+
+    # Validate requested redemption points
+    if "points" not in data:
+
+        return error_response(
+            "VALIDATION_ERROR",
+            "points is required",
+            400,
+            "points"
+        )
+
+    try:
+
+        points = validate_redemption_points(
+            data["points"]
+        )
+
+        inr_value = calculate_redemption_value(
+            points
+        )
+
+    except ValueError as error:
+
+        return error_response(
+            "INVALID_REDEMPTION",
+            str(error),
+            422,
+            "points"
+        )
+
+    try:
+
+        # Start database transaction
+        with db.session.begin():
+
+            # Lock member row to prevent concurrent spending
+            member = db.session.execute(
+                select(Member)
+                .where(Member.member_id == member_id)
+                .with_for_update()
+            ).scalar_one_or_none()
+
+            # Check member existence
+            if member is None:
+
+                return error_response(
+                    "MEMBER_NOT_FOUND",
+                    "Member does not exist",
+                    404
+                )
+
+            # Use today's date after obtaining the lock
+            today = date.today()
+
+            # Check for duplicate redemption
+            existing_entry = db.session.execute(
+                select(PointsLedger).where(
+                    PointsLedger.member_id == member_id,
+                    PointsLedger.entry_type == "redeem",
+                    PointsLedger.source_ref == source_ref
+                )
+            ).scalar_one_or_none()
+
+            if existing_entry is not None:
+
+                return error_response(
+                    "DUPLICATE_REDEMPTION",
+                    "This redemption transaction already exists",
+                    409
+                )
+
+            # Retrieve the complete member ledger
+            ledger_entries = db.session.execute(
+                select(PointsLedger).where(
+                    PointsLedger.member_id == member_id
+                )
+            ).scalars().all()
+
+            # Calculate available balance using FIFO logic
+            current_balance = calculate_balance(
+                ledger_entries,
+                today
+            )
+
+            # Prevent insufficient balance
+            if points > current_balance:
+
+                return error_response(
+                    "INSUFFICIENT_BALANCE",
+                    "Insufficient points balance",
+                    409
+                )
+
+            # Record redemption as negative ledger movement
+            entry = PointsLedger(
+                entry_id=str(uuid4()),
+                member_id=member_id,
+                entry_type="redeem",
+                points=-points,
+                source_ref=source_ref,
+                campaign_id=None,
+                expires_at=None
+            )
+
+            db.session.add(entry)
+
+            # Execute pending INSERT
+            db.session.flush()
+
+            remaining_balance = current_balance - points
+
+        # Transaction commits automatically
+        return jsonify({
+
+            "inr_value": float(inr_value),
+
+            "balance": remaining_balance
+
+        }), 201
+
+    except LedgerConsistencyError:
+
+        current_app.logger.exception(
+            "Inconsistent points ledger during redemption"
+        )
+
+        return error_response(
+            "LEDGER_ERROR",
+            "Unable to redeem points",
+            500
+        )
+    # ==========================================
+# FUNCTIONALITY: VIEW MEMBERSHIP TIER
+# ==========================================
+
+@loyalty_bp.get("/members/<uuid:member_id>/tier")
+def view_membership_tier(member_id):
+
+    member = db.session.get(
+        Member,
+        str(member_id)
+    )
+
+    if member is None:
+
+        return error_response(
+            "MEMBER_NOT_FOUND",
+            "Member does not exist",
+            404
+        )
+
+    return jsonify({
+        "member_id": member.member_id,
+        "tier": member.tier
+    }), 200

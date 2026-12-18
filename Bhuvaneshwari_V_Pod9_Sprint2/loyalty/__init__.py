@@ -114,6 +114,9 @@ def create_app(config_class=DevelopmentConfig):
                 "message": "Database operation failed"
             }
         }), 500
+    from loyalty.jobs.tiers import recalculate_tiers_command
+
+    app.cli.add_command(recalculate_tiers_command)
 
     # Return configured application
     return app
