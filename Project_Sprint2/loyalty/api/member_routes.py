@@ -4,7 +4,7 @@ from uuid import uuid4
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
 from loyalty.extensions import db
-from loyalty.models.member import Member
+from loyalty.models import Member
 
 members_bp = Blueprint("members", __name__)
 
@@ -21,7 +21,7 @@ def register_member():
 
     mobile = data.get("mobile")
     email = data.get("email")
-
+    #checking len of mobile number
     if not isinstance(mobile, str) or not re.fullmatch(r"\d{10}", mobile):
         return jsonify({"error": "A valid 10-digit mobile number is required"}), 422
 
