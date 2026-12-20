@@ -1,4 +1,4 @@
--- SELECT
+SELECT
     m.member_id,
     m.tier,
 
