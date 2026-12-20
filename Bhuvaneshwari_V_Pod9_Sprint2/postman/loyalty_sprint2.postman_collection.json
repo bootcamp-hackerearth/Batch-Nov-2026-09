@@ -1,0 +1,969 @@
+{
+  "info": {
+    "name": "RET-CP-03 - Sprint 2",
+    "description": "Pod 9 | Bhuvaneshwari V. 17 registered business and health routes. Run on a local development database with sample records only. Register a fresh test member first. FLAT150 and FESTIVE2026 are existing demo records observed in the project; verify dates and usage limits. Do not run destructive requests on real customer data. T-03 concurrency and T-08 performance are tested separately; collection import does not prove all acceptance tests pass.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "member_id",
+      "value": "4af8fe54-c56d-4d85-bdd0-e1558ffdf10f",
+      "type": "string"
+    },
+    {
+      "key": "demo_mobile",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "demo_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "campaign_id",
+      "value": "FESTIVE2026",
+      "type": "string"
+    },
+    {
+      "key": "crud_coupon_code",
+      "value": "PMDEMO",
+      "type": "string"
+    },
+    {
+      "key": "redeem_coupon_code",
+      "value": "FLAT150",
+      "type": "string"
+    },
+    {
+      "key": "coupon_discount",
+      "value": "150",
+      "type": "string"
+    },
+    {
+      "key": "valid_from",
+      "value": "2026-12-18",
+      "type": "string"
+    },
+    {
+      "key": "valid_to",
+      "value": "2026-12-23",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health Checks",
+      "item": [
+        {
+          "name": "Application Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"Application running\", () => pm.expect(pm.response.json().status).to.eql(\"running\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Database Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"Database connected\", () => pm.expect(pm.response.json().database).to.eql(\"connected\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/health/db",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health",
+                "db"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Member Management",
+      "item": [
+        {
+          "name": "Register Member",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Generate synthetic local-test data; no messages are sent.",
+                  "const mobile = \"9\" + String(Math.floor(Math.random() * 1000000000)).padStart(9, \"0\");",
+                  "pm.collectionVariables.set(\"demo_mobile\", mobile);",
+                  "pm.collectionVariables.set(\"demo_email\", \"demo-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([201, 200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    const id = data.member_id || (data.member && data.member.member_id);",
+                  "    pm.test(\"Member UUID returned\", function () { pm.expect(id).to.be.a(\"string\"); });",
+                  "    if (id) pm.collectionVariables.set(\"member_id\", id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members"
+              ]
+            },
+            "description": "Creates a fresh synthetic test member and saves its UUID for subsequent requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"mobile\": \"{{demo_mobile}}\",\n    \"email\": \"{{demo_email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View Member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Points Management",
+      "item": [
+        {
+          "name": "Earn Points - T-01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"500 points earned\", () => pm.expect(pm.response.json().points_earned).to.eql(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/earn",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "earn"
+              ]
+            },
+            "description": "Use a new member to demonstrate 500 points. Each Send uses a new reference. For idempotency testing use a fixed source_ref and submit the identical body twice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"member_id\": \"{{member_id}}\",\n    \"net_amount_inr\": 50000,\n    \"source_ref\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"Balance is nonnegative\", () => pm.expect(pm.response.json().balance).to.be.at.least(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}",
+                "balance"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Redeem Points - T-02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "redeem"
+              ]
+            },
+            "description": "Requires at least 200 available points. Uses a fresh transaction reference each time.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"member_id\": \"{{member_id}}\",\n    \"points\": 200,\n    \"source_ref\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View Membership Tier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}/tier",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}",
+                "tier"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "View Ledger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}/ledger",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}",
+                "ledger"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Coupon Management",
+      "item": [
+        {
+          "name": "Create Coupon",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const today = new Date();",
+                  "const end = new Date(today);",
+                  "end.setDate(end.getDate() + 5);",
+                  "function localDate(d) {",
+                  "    return d.getFullYear() + \"-\" + String(d.getMonth() + 1).padStart(2, \"0\") + \"-\" + String(d.getDate()).padStart(2, \"0\");",
+                  "}",
+                  "pm.collectionVariables.set(\"valid_from\", localDate(today));",
+                  "pm.collectionVariables.set(\"valid_to\", localDate(end));",
+                  "pm.collectionVariables.set(\"crud_coupon_code\", \"PMDEMO\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons"
+              ]
+            },
+            "description": "Creates an unused temporary coupon. The script sets a unique code and validity dates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{crud_coupon_code}}\",\n    \"type\": \"percent_off\",\n    \"value\": 10,\n    \"valid_from\": \"{{valid_from}}\",\n    \"valid_to\": \"{{valid_to}}\",\n    \"max_total_uses\": 10,\n    \"per_customer_limit\": 1,\n    \"stackable\": false,\n    \"campaign_id\": \"{{campaign_id}}\",\n    \"min_basket_inr\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Coupons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "View Coupon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/{{crud_coupon_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "{{crud_coupon_code}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update Coupon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"Discount updated to 15\", () => pm.expect(Number(pm.response.json().value)).to.eql(15));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/{{crud_coupon_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "{{crud_coupon_code}}"
+              ]
+            },
+            "description": "Run after Create Coupon.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{crud_coupon_code}}\",\n    \"type\": \"percent_off\",\n    \"value\": 15,\n    \"valid_from\": \"{{valid_from}}\",\n    \"valid_to\": \"{{valid_to}}\",\n    \"max_total_uses\": 10,\n    \"per_customer_limit\": 1,\n    \"stackable\": false,\n    \"campaign_id\": \"{{campaign_id}}\",\n    \"min_basket_inr\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Coupon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200, 204]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/{{crud_coupon_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "{{crud_coupon_code}}"
+              ]
+            },
+            "description": "Deletes only the temporary CRUD coupon. Do not substitute a real or previously redeemed coupon."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Coupon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"Coupon is valid\", () => pm.expect(pm.response.json().valid).to.eql(true));",
+                  "pm.test(\"Correct discount\", () => pm.expect(Number(pm.response.json().discount_inr)).to.eql(Number(pm.collectionVariables.get(\"coupon_discount\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/validate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "validate"
+              ]
+            },
+            "description": "Uses FLAT150 by default; coupon must be active with remaining usage and the demo member must be eligible.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{redeem_coupon_code}}\",\n    \"member_id\": \"{{member_id}}\",\n    \"basket_total_inr\": 1000,\n    \"items\": [\n        {\n            \"sku_id\": \"SKU001\",\n            \"qty\": 2,\n            \"unit_price\": 500\n        }\n    ],\n    \"other_coupons\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redeem Coupon - T-04",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}",
+                  "pm.test(\"Redemption ID returned\", () => pm.expect(pm.response.json()).to.have.property(\"redemption_id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "redeem"
+              ]
+            },
+            "description": "Records actual coupon usage. Run only after successful validation, with a fresh eligible member. Does not use the reserved LOADTEST10 coupon.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{redeem_coupon_code}}\",\n    \"member_id\": \"{{member_id}}\",\n    \"txn_id\": \"{{$guid}}\",\n    \"discount_inr\": {{coupon_discount}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Campaign Management",
+      "item": [
+        {
+          "name": "Campaign Liability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP status\", function () {",
+                  "    pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code !== 204) {",
+                  "    pm.test(\"Response is JSON\", function () {",
+                  "        pm.response.to.be.json;",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns/{{campaign_id}}/liability",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "liability"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
