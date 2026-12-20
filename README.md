@@ -53,6 +53,7 @@ The application runs on `http://127.0.0.1:5002`.
 | GET | `/health` | Application health |
 | GET | `/health/db` | Database connectivity health |
 | GET | `/api/v1/reports/members` | Member activity report |
+| GET | `/api/v1/reports/expiry` | Points expiry report and summary statistics (P5) |
 
 Example Member Activity response:
 
@@ -107,3 +108,9 @@ postman/
 
 Tests use a separate SQLite in-memory database and never insert synthetic
 records into the production MySQL database.
+
+## Points Expiry SQL (P5)
+
+- Implemented in `sql/points_expiry.sql`, `reporting/services/expiry_report.py`, and `docs/points_expiry.md`.
+- Uses `WITH` Common Table Expressions, `LEFT JOIN`, `DATE(...)` / `CURRENT_DATE`, and `SUM` / `COUNT` / `AVG` / `MIN` / `MAX` aggregates over `member` and `points_ledger`.
+- Reports historical expired points (`entry_type = 'expire'`) separately from redeemable balances.

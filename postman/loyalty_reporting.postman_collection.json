@@ -45,6 +45,37 @@
           "path": ["api", "v1", "reports", "members"]
         }
       }
+    },
+    {
+      "name": "Points Expiry Report",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Points expiry report returns 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.report).to.eql('points_expiry');",
+              "  pm.expect(body).to.have.property('summary');",
+              "  pm.expect(body.data).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5002/api/v1/reports/expiry",
+          "protocol": "http",
+          "host": ["127.0.0.1"],
+          "port": "5002",
+          "path": ["api", "v1", "reports", "expiry"]
+        }
+      }
     }
   ]
 }
