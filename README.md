@@ -107,3 +107,20 @@ postman/
 
 Tests use a separate SQLite in-memory database and never insert synthetic
 records into the production MySQL database.
+
+
+
+## P2 – Points Earning Report
+
+Contributor: Bhuvaneshwari V
+
+Endpoint: GET /api/v1/reports/earnings
+
+Features:
+- Total points earned per member.
+- Number of earning transactions.
+- Zero-earning member support.
+- Read-only MySQL reporting.
+- Automated pytest coverage.
+
+Detailed documentation: [Points Earning Report](docs/points_earning.md)
