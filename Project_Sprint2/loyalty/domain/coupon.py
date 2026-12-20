@@ -2,11 +2,14 @@ from sqlalchemy import func
 from loyalty.extensions import db
 from loyalty.models import Coupon, CouponRedemption
 
-
 def coupon_validity_reason(coupon, today):
     """Return a reason if the coupon is outside its validity dates."""
-    if today < coupon.valid_from or today > coupon.valid_to:
-        return "expired"
+    if today < coupon.valid_from:
+        return "Coupon not yet valid"
+
+    if today > coupon.valid_to:
+        return "Coupon expired"
+
     return None
 
 

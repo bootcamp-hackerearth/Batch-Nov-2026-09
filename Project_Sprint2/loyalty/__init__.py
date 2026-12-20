@@ -4,6 +4,7 @@ from loyalty.extensions import db, migrate, cors
 from loyalty.api.loyalty_routes import loyalty_bp
 from loyalty.api.campaign_routes import campaigns_bp
 from loyalty.api.coupon_routes import coupons_bp
+from loyalty.api.member_routes import members_bp
 def create_app(config_class=DevelopmentConfig):
     from loyalty import models
     
@@ -16,6 +17,7 @@ def create_app(config_class=DevelopmentConfig):
     app.register_blueprint(loyalty_bp)
     app.register_blueprint(campaigns_bp)
     app.register_blueprint(coupons_bp)
+    app.register_blueprint(members_bp)
     
     cors.init_app(
         app,

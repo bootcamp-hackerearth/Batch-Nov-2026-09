@@ -2,6 +2,7 @@ from datetime import date, timedelta
 import math
 from flask import Blueprint, request, jsonify, current_app
 from sqlalchemy import func
+from loyalty.domain.tiers import update_member_tier
 from loyalty.extensions import db
 from loyalty.models import Member, PointsLedger
 from loyalty.domain.balance import calculate_member_balance, reconstruct_points_lots
@@ -51,6 +52,7 @@ def earn_points():
         entry = PointsLedger(member_id=member_id,entry_type="earn",points=points,
                              source_ref=source_ref,expires_at=date.today() + timedelta(days=365))
         db.session.add(entry)
+        update_member_tier(member)
         db.session.commit()
 
     return jsonify({
@@ -135,8 +137,8 @@ def get_member_balance(member_id):
     ledger_entries = PointsLedger.query.filter_by(member_id=member_id).all()
 
     # Calculate current balance
-    balance = calculate_member_balance(ledger_entries,calculation_date=today)
-
+    balance = calculate_member_balance(ledger_entries,on_date=today)
+    
     # Calculate points earned in the last 12 months
     points_earned = db.session.query(
         func.coalesce(func.sum(PointsLedger.points), 0)

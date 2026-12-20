@@ -79,7 +79,7 @@ def get_campaign_liability(campaign_id):
         percent_used = Decimal("0")
 
     # 4. Check campaign budget alert
-    alert_threshold = Decimal(str(current_app.config["ALERT_THRESHOLD_PCT"]))
+    alert_threshold = Decimal(str(campaign.alert_threshold_pct))
     alert = percent_used >= alert_threshold
     return jsonify({"liability_inr": float(round(total_liability, 2)),"budget_inr": float(budget),
                     "percent_used": float(round(percent_used, 2)),"alert": alert}), 200
