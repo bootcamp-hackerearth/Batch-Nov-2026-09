@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Loyalty Analytics and Reporting - P1",
+    "name": "Loyalty Analytics and Reporting",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,11 +12,28 @@
         "url": {
           "raw": "http://127.0.0.1:5002/health",
           "protocol": "http",
-          "host": ["127.0.0.1"],
+          "host": [
+            "127.0.0.1"
+          ],
           "port": "5002",
-          "path": ["health"]
+          "path": [
+            "health"
+          ]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Database Health",
@@ -26,11 +43,29 @@
         "url": {
           "raw": "http://127.0.0.1:5002/health/db",
           "protocol": "http",
-          "host": ["127.0.0.1"],
+          "host": [
+            "127.0.0.1"
+          ],
           "port": "5002",
-          "path": ["health", "db"]
+          "path": [
+            "health",
+            "db"
+          ]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Database health status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Member Activity Report",
@@ -40,11 +75,87 @@
         "url": {
           "raw": "http://127.0.0.1:5002/api/v1/reports/members",
           "protocol": "http",
-          "host": ["127.0.0.1"],
+          "host": [
+            "127.0.0.1"
+          ],
           "port": "5002",
-          "path": ["api", "v1", "reports", "members"]
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "members"
+          ]
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Member report status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Correct report identifier', function () {",
+              "    pm.expect(pm.response.json().report).to.eql('member_activity');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Points Redemption Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5002/api/v1/reports/redemptions",
+          "protocol": "http",
+          "host": [
+            "127.0.0.1"
+          ],
+          "port": "5002",
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "redemptions"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Redemption report status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const result = pm.response.json();",
+              "pm.test('Correct report identifier', function () {",
+              "    pm.expect(result.report).to.eql('points_redemption');",
+              "});",
+              "pm.test('Response has count and data', function () {",
+              "    pm.expect(result.count).to.be.a('number');",
+              "    pm.expect(result.data).to.be.an('array');",
+              "    pm.expect(result.count).to.eql(result.data.length);",
+              "});",
+              "pm.test('Member redemption fields are present', function () {",
+              "    if (result.data.length > 0) {",
+              "        const member = result.data[0];",
+              "        pm.expect(member).to.have.property('member_id');",
+              "        pm.expect(member).to.have.property('tier');",
+              "        pm.expect(member.total_redeemed_points).to.be.a('number');",
+              "        pm.expect(member.redemption_transaction_count).to.be.a('number');",
+              "        pm.expect(member.redemption_inr_value).to.be.a('number');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
