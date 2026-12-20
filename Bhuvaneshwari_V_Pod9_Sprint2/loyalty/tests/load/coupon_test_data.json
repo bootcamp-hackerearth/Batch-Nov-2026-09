@@ -1,0 +1,19 @@
+{
+    "payload": {
+        "code": "LOADTEST10",
+        "member_id": "4af8fe54-c56d-4d85-bdd0-e1558ffdf10f",
+        "basket_total_inr": 1000,
+        "items": [
+            {
+                "sku_id": "SKU001",
+                "qty": 2,
+                "unit_price": 500
+            }
+        ],
+        "other_coupons": []
+    },
+    "expected_response": {
+        "valid": true,
+        "discount_inr": 100.0
+    }
+}

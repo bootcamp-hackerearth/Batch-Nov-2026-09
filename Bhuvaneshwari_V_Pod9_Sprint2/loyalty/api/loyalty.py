@@ -1,6 +1,6 @@
 from datetime import date
 from uuid import UUID, uuid4
-
+from sqlalchemy import select, func
 from flask import (
     Blueprint,
     request,
@@ -501,4 +501,211 @@ def view_membership_tier(member_id):
     return jsonify({
         "member_id": member.member_id,
         "tier": member.tier
+    }), 200
+# GET /api/v1/loyalty/members/{member_id}/ledger
+@loyalty_bp.get("/members/<uuid:member_id>/ledger")
+def view_ledger(member_id):
+
+    member_id = str(member_id)
+
+    # STEP 1: Validate pagination parameters
+    try:
+
+        page = int(
+            request.args.get("page", 1)
+        )
+
+        limit = int(
+            request.args.get("limit", 10)
+        )
+
+    except ValueError:
+
+        return error_response(
+
+            "VALIDATION_ERROR",
+
+            "Page and limit must be integers",
+
+            400
+        )
+
+    if not 1 <= page <= 1000000:
+
+        return error_response(
+
+            "VALIDATION_ERROR",
+
+            "Page must be between 1 and 1000000",
+
+            400,
+
+            "page"
+        )
+
+    if not 1 <= limit <= 100:
+
+        return error_response(
+
+            "VALIDATION_ERROR",
+
+            "Limit must be between 1 and 100",
+
+            400,
+
+            "limit"
+        )
+
+    # STEP 2: Get optional transaction filter
+    entry_type = request.args.get("entry_type")
+
+    allowed_types = {
+
+        "earn",
+
+        "redeem",
+
+        "expire",
+
+        "reverse"
+    }
+
+    if (
+
+        entry_type is not None
+
+        and entry_type not in allowed_types
+
+    ):
+
+        return error_response(
+
+            "VALIDATION_ERROR",
+
+            "Invalid ledger entry type",
+
+            400,
+
+            "entry_type"
+        )
+
+    # STEP 3: Validate sorting
+    sort_order = request.args.get(
+        "sort",
+        "desc"
+    )
+
+    if sort_order not in ("asc", "desc"):
+
+        return error_response(
+
+            "VALIDATION_ERROR",
+
+            "Sort must be asc or desc",
+
+            400,
+
+            "sort"
+        )
+
+    # STEP 4: Verify member existence
+    member = db.session.get(
+        Member,
+        member_id
+    )
+
+    if member is None:
+
+        return error_response(
+
+            "MEMBER_NOT_FOUND",
+
+            "Member does not exist",
+
+            404
+        )
+
+    # STEP 5: Prepare database filters
+    conditions = [
+
+        PointsLedger.member_id == member_id
+    ]
+
+    if entry_type is not None:
+
+        conditions.append(
+
+            PointsLedger.entry_type == entry_type
+        )
+
+    # STEP 6: Count matching records
+    total_records = db.session.execute(
+
+        select(
+
+            func.count(PointsLedger.entry_id)
+        )
+
+        .where(*conditions)
+
+    ).scalar_one()
+
+    # STEP 7: Apply sorting
+    query = select(
+        PointsLedger
+    ).where(*conditions)
+
+    if sort_order == "asc":
+
+        query = query.order_by(
+
+            PointsLedger.created_at.asc(),
+
+            PointsLedger.entry_id.asc()
+        )
+
+    else:
+
+        query = query.order_by(
+
+            PointsLedger.created_at.desc(),
+
+            PointsLedger.entry_id.desc()
+        )
+
+    # STEP 8: Apply pagination
+    offset = (page - 1) * limit
+
+    entries = db.session.execute(
+
+        query.offset(offset).limit(limit)
+
+    ).scalars().all()
+
+    total_pages = (
+
+        total_records + limit - 1
+
+    ) // limit
+
+    # STEP 9: Return JSON response
+    return jsonify({
+
+        "member_id": member_id,
+
+        "page": page,
+
+        "limit": limit,
+
+        "total_records": total_records,
+
+        "total_pages": total_pages,
+
+        "entries": [
+
+            entry.to_dict()
+
+            for entry in entries
+        ]
+
     }), 200

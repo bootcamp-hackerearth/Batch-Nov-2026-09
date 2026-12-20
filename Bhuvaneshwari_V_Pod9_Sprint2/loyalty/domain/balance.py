@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 
 class LedgerConsistencyError(Exception):
@@ -109,3 +109,45 @@ def calculate_balance(entries, as_of=None):
 
         if lot["expires_at"] >= as_of
     )
+
+
+def get_balance_summary(entries, as_of=None):
+
+    """
+    Calculate current balance and points
+    expiring within the next 30 days.
+    """
+
+    if as_of is None:
+        as_of = date.today()
+
+    lots = get_remaining_lots(entries, as_of)
+
+    expiry_limit = as_of + timedelta(days=30)
+
+    balance = 0
+
+    expiring_30d = 0
+
+    for lot in lots:
+
+        remaining = lot["remaining"]
+
+        expiry_date = lot["expires_at"]
+
+        # Ignore expired points
+        if expiry_date < as_of:
+            continue
+
+        # Add remaining valid points
+        balance += remaining
+
+        # Identify points expiring within 30 days
+        if as_of <= expiry_date <= expiry_limit:
+
+            expiring_30d += remaining
+
+    return {
+        "balance": balance,
+        "expiring_30d": expiring_30d
+    }
