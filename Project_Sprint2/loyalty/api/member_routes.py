@@ -4,7 +4,7 @@ from uuid import uuid4
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
 from loyalty.extensions import db
-from loyalty.models import Member
+from loyalty.models import Member, PointsLedger
 
 members_bp = Blueprint("members", __name__)
 
@@ -62,3 +62,31 @@ def get_member(member_id):
 
     return jsonify({"member_id": member.member_id, "tier": member.tier,
         "created_at": member.created_at.isoformat()}), 200
+
+@members_bp.route("/api/v1/members/<member_id>/ledger", methods=["GET"])
+def get_member_ledger(member_id):
+    member = db.session.get(Member, member_id)
+
+    if member is None:
+        return jsonify({"error": "Member not found"}), 404
+
+    ledger_entries = PointsLedger.query.filter_by(member_id=member_id
+                                                ).order_by(PointsLedger.created_at.desc()).all()
+
+    return jsonify({"member_id": member_id,
+        "ledger_entries": [
+            {
+                "entry_id": entry.entry_id,
+                "entry_type": entry.entry_type,
+                "points": entry.points,
+                "source_ref": entry.source_ref,
+                "campaign_id": entry.campaign_id,
+                "created_at": entry.created_at.isoformat(),
+                "expires_at": (
+                    entry.expires_at.isoformat()
+                    if entry.expires_at else None
+                )
+            }
+            for entry in ledger_entries
+        ]
+    }), 200
