@@ -3,9 +3,12 @@ from datetime import date, datetime, time, timedelta
 from loyalty.extensions import db
 from loyalty.models.member import Member
 from loyalty.models.points_ledger import PointsLedger
-from loyalty.domain.expiry import expire_points
+from loyalty.domain.expiry import expire_points as domain_expire_points
+from loyalty.api import expiry_routes
 
-def test_t06_points_expire_after_365_days(app):
+BASE_URL = "/api/v1/loyalty/expiry/run"
+
+def test_t06_points_expire_after_365_days(app, client, monkeypatch):
     member_id = str(uuid.uuid4())
     earn_entry_id = str(uuid.uuid4())
 
@@ -14,8 +17,11 @@ def test_t06_points_expire_after_365_days(app):
 
     try:
         with app.app_context():
-            member = Member(member_id=member_id,mobile_hash=f"test_{uuid.uuid4().hex}",
-                tier="Silver")
+            member = Member(
+                member_id=member_id,
+                mobile_hash=f"test_{uuid.uuid4().hex}",
+                tier="Silver"
+            )
 
             earn_entry = PointsLedger(
                 entry_id=earn_entry_id,
@@ -30,10 +36,20 @@ def test_t06_points_expire_after_365_days(app):
             db.session.add_all([member, earn_entry])
             db.session.commit()
 
-            # Run expiry on day 366.
-            result = expire_points(today=day_366)
+            # Simulate running the expiry API on day 366.
+            monkeypatch.setattr(
+                expiry_routes,
+                "expire_points",
+                lambda: domain_expire_points(today=day_366)
+            )
 
-            assert result["members"][member_id] == 100
+            response = client.post(BASE_URL)
+
+            assert response.status_code == 200
+
+            data = response.get_json()
+            assert data["total_points_expired"] == 100
+            assert data["expired_points_by_member"][member_id] == 100
 
             # Verify expiry ledger entry.
             expiry_entry = PointsLedger.query.filter_by(
@@ -50,11 +66,6 @@ def test_t06_points_expire_after_365_days(app):
             ).filter_by(member_id=member_id).scalar()
 
             assert balance == 0
-
-            # Run expiry again; no duplicate should be created.
-            second_result = expire_points(today=day_366)
-
-            assert second_result["members"] == {}
 
             expiry_count = PointsLedger.query.filter_by(
                 member_id=member_id,

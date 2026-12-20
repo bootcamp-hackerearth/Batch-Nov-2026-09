@@ -94,11 +94,7 @@ def expire_points(today=None):
             remaining_to_deduct -= points_to_deduct
 
     # Identify earn entries that already have expiry records.
-    already_expired = {
-        entry.source_ref
-        for entry in ledger_entries
-        if entry.entry_type == "expire"
-    }
+    already_expired = {entry.source_ref for entry in ledger_entries if entry.entry_type == "expire"}
 
     member_expired = {}
 
