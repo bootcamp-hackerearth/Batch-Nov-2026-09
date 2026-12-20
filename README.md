@@ -107,3 +107,45 @@ postman/
 
 Tests use a separate SQLite in-memory database and never insert synthetic
 records into the production MySQL database.
+
+
+## Points Redemption Report (P3)
+
+The Points Redemption Report provides historical redemption analytics
+for all loyalty programme members.
+
+### API Endpoint
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/reports/redemptions` | Points redemption report |
+
+### Report Fields
+
+- `member_id`: Unique member identifier
+- `tier`: Member loyalty tier
+- `total_redeemed_points`: Total historically redeemed points
+- `redemption_transaction_count`: Number of redemption transactions
+- `redemption_inr_value`: INR value of redeemed points
+
+### Business Rules
+
+- All members are included, even those without redemptions.
+- Members without redemptions receive zero values.
+- Only `redeem` ledger entries are included.
+- Earn, expire, and reverse entries are excluded.
+- Negative redemption points are converted to positive values.
+- Conversion rate: **1 point = ₹0.25**.
+
+### Implementation
+
+- SQL: `sql/points_activity.sql`
+- Service: `reporting/services/redemption_report.py`
+- Tests: `tests/test_redemption_report.py`
+- Documentation: `docs/points_redemption.md`
+
+### Run Tests
+
+```bash
+python -m pytest -v
+```
