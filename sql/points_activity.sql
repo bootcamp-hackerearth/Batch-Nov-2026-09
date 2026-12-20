@@ -1,7 +1,27 @@
-SELECT
+-- SELECT
     m.member_id,
     m.tier,
 
+    -- P2: Points Earning Report
+    COALESCE(
+        SUM(
+            CASE
+                WHEN p.entry_type = 'earn'
+                THEN p.points
+                ELSE 0
+            END
+        ),
+        0
+    ) AS total_earned,
+
+    COUNT(
+        CASE
+            WHEN p.entry_type = 'earn'
+            THEN 1
+        END
+    ) AS earning_transactions,
+
+    -- P3: Points Redemption Report
     COALESCE(
         SUM(
             CASE
