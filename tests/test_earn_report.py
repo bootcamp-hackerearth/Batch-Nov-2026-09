@@ -1,4 +1,5 @@
-# T-07: Verify successful API response
+from sqlalchemy import text
+from reporting.extensions import db# T-07: Verify successful API response
 def test_earn_report_success(client):
 
     response = client.get("/api/v1/reports/earnings")
@@ -66,4 +67,26 @@ def test_earn_report_response_structure(client):
             "total_earned",
             "earning_transactions"
         }
-        
+# T-12: Verify reversal entries are excluded from gross earnings
+def test_reverse_entries_are_not_counted_as_earnings(app, client):
+
+    with app.app_context():
+        with db.engine.begin() as connection:
+            connection.execute(text("""
+                INSERT INTO points_ledger
+                    (entry_id, member_id, entry_type, points)
+                VALUES
+                    ('E006', 'M001', 'reverse', -100)
+            """))
+
+    response = client.get("/api/v1/reports/earnings")
+
+    assert response.status_code == 200
+
+    members = {
+        row["member_id"]: row
+        for row in response.get_json()["data"]
+    }
+
+    assert members["M001"]["total_earned"] == 700
+    assert members["M001"]["earning_transactions"]==2
