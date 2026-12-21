@@ -53,6 +53,7 @@ The application runs on `http://127.0.0.1:5002`.
 | GET | `/health` | Application health |
 | GET | `/health/db` | Database connectivity health |
 | GET | `/api/v1/reports/members` | Member activity report |
+| GET | `/api/v1/reports/tiers` | Membership tier distribution and statistics (P4) |
 
 Example Member Activity response:
 
@@ -107,3 +108,8 @@ postman/
 
 Tests use a separate SQLite in-memory database and never insert synthetic
 records into the production MySQL database.
+
+## Membership Tier SQL (P4)
+
+- Implemented in `sql/membership_tier.sql`, `reporting/services/tier_report.py`, and `docs/membership_tier.md`.
+- Uses `WITH` CTEs, `LEFT JOIN`, `GROUP BY`, `HAVING`, `AVG`, `CASE`, `COALESCE`, `NULLIF`, and subqueries to compute Silver, Gold, and Platinum distribution and tier statistics without duplicate member counting.

@@ -156,6 +156,58 @@
           }
         }
       ]
+    },
+    {
+      "name": "Membership Tier Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5002/api/v1/reports/tiers",
+          "protocol": "http",
+          "host": [
+            "127.0.0.1"
+          ],
+          "port": "5002",
+          "path": [
+            "api",
+            "v1",
+            "reports",
+            "tiers"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Tier report status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const result = pm.response.json();",
+              "pm.test('Correct report identifier', function () {",
+              "    pm.expect(result.report).to.eql('membership_tiers');",
+              "});",
+              "pm.test('Response has summary and tier distribution', function () {",
+              "    pm.expect(result.summary).to.have.property('distribution');",
+              "    pm.expect(result.data).to.be.an('array');",
+              "    pm.expect(result.count).to.eql(result.data.length);",
+              "});",
+              "pm.test('Tier statistics fields are present', function () {",
+              "    if (result.data.length > 0) {",
+              "        const tierRow = result.data[0];",
+              "        pm.expect(tierRow).to.have.property('tier');",
+              "        pm.expect(tierRow.member_count).to.be.a('number');",
+              "        pm.expect(tierRow.avg_earned_points).to.be.a('number');",
+              "        pm.expect(tierRow.members_above_avg_earners).to.be.a('number');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
