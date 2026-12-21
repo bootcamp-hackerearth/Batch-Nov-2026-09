@@ -6,7 +6,7 @@ from sqlalchemy import text
 from reporting.extensions import db
 
 
-def execute_report(filename):
+def execute_report(filename, params=None):
     # SQL filenames are selected by application code, never by API callers.
     if not isinstance(filename, str):
         raise ValueError("SQL filename must be a string")
@@ -22,5 +22,5 @@ def execute_report(filename):
         raise FileNotFoundError("SQL report file not found")
 
     sql = sql_path.read_text(encoding="utf-8")
-    result = db.session.execute(text(sql))
+    result = db.session.execute(text(sql), params or {})
     return [dict(row) for row in result.mappings()]

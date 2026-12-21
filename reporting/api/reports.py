@@ -50,6 +50,8 @@ from reporting.services.member_report import get_member_activity
 from reporting.services.earn_report import get_earn_report
 from reporting.services.redemption_report import get_redemption_report
 
+from reporting.services.expiry_report import get_expiry_report
+
 
 reports_bp = Blueprint(
     "reports",
@@ -89,6 +91,16 @@ def points_redemption():
 
     return jsonify({
         "report": "points_redemption",
+        "count": len(data),
+        "data": data
+    }), 200
+
+@reports_bp.route("/expiry", methods=["GET"])
+def points_expiry_report():
+    data = get_expiry_report()
+
+    return jsonify({
+        "report": "points_expiry",
         "count": len(data),
         "data": data
     }), 200
