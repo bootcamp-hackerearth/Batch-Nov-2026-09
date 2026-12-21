@@ -1,5 +1,8 @@
 from dataclasses import dataclass
 
+
+from typing import Optional
+from app.domain.contact import ContactHasher
 from flask import request
 from typing import Optional
 
@@ -193,3 +196,66 @@ class EarnRequest:
         if errors:
             raise ValidationError("invalid request body", errors)
         return cls(member_id, source_ref, net, campaign_id)
+
+@dataclass(frozen=True)
+class RegisterMemberRequest:
+    """Holds only hashes. The raw mobile and email are gone once this object exists."""
+    mobile_hash: str
+    email_hash: Optional[str]
+
+    @classmethod
+    def from_json(cls, data: dict) -> "RegisterMemberRequest":
+        errors, mobile_hash, email_hash = {}, None, None
+
+        mobile = data.get("mobile")
+        if not isinstance(mobile, str) or not mobile.strip():
+            errors["mobile"] = "required, non-empty string"
+        else:
+            normalised = ContactHasher.normalise_mobile(mobile)
+            if normalised is None:
+                errors["mobile"] = "must be a valid 10-digit Indian mobile number"
+            else:
+                mobile_hash = ContactHasher.sha256(normalised)
+
+        email = data.get("email")                              # optional
+        if email is not None:
+            normalised = ContactHasher.normalise_email(email) if isinstance(email, str) else None
+            if normalised is None:
+                errors["email"] = "must be a valid email address"
+            else:
+                email_hash = ContactHasher.sha256(normalised)
+
+        if errors:
+            raise ValidationError("invalid request body", errors)
+        return cls(mobile_hash, email_hash)
+
+
+@dataclass(frozen=True)
+class LedgerQuery:
+    """Optional paging. With no parameters the whole ledger is returned."""
+    limit: Optional[int]
+    offset: int
+
+    @classmethod
+    def from_args(cls, args) -> "LedgerQuery":
+        errors = {}
+        limit = cls._int(args, "limit", None, 1, 1000, errors)
+        offset = cls._int(args, "offset", 0, 0, 10 ** 9, errors)
+        if errors:
+            raise ValidationError("invalid query parameters", errors)
+        return cls(limit, offset)
+
+    @staticmethod
+    def _int(args, name, default, low, high, errors):
+        raw = args.get(name)
+        if raw is None:
+            return default
+        try:
+            value = int(raw)
+        except ValueError:
+            errors[name] = "must be an integer"
+            return default
+        if not low <= value <= high:
+            errors[name] = f"must be between {low} and {high}"
+            return default
+        return value

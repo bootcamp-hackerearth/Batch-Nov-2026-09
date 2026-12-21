@@ -47,6 +47,14 @@ class MemberRepository(BaseRepository):
         )
 
         return self._session.execute(stmt).first() is not None
+        
+    def add(self, member: Member) -> None:
+        self._session.add(member)
+        self._session.flush()
+
+    def mobile_registered(self, mobile_hash: str) -> bool:
+        stmt = select(Member.member_id).where(Member.mobile_hash == mobile_hash)
+        return self._session.execute(stmt).first() is not None
 
 
 # -------------------------
@@ -139,6 +147,19 @@ class LedgerRepository(BaseRepository):
                        ~already.exists()))
         return list(self._session.execute(stmt).scalars())
 
+    def page(self, member_id: str, limit, offset: int):
+        """All of a member's ledger entries, newest first, plus the total count."""
+        total = self._session.execute(
+            select(func.count()).select_from(PointsLedger)
+            .where(PointsLedger.member_id == member_id)).scalar_one()
+        stmt = (select(PointsLedger)
+                .where(PointsLedger.member_id == member_id)
+                .order_by(PointsLedger.created_at.desc(), PointsLedger.entry_id))
+        if limit is not None:
+            stmt = stmt.limit(limit)
+        if offset:
+            stmt = stmt.offset(offset)
+        return self._session.execute(stmt).scalars().all(), total
 
 # -------------------------
 # Coupon Repository
