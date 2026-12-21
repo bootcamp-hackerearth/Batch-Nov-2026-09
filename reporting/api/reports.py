@@ -49,6 +49,7 @@ from flask import Blueprint, jsonify
 from reporting.services.member_report import get_member_activity
 from reporting.services.earn_report import get_earn_report
 from reporting.services.redemption_report import get_redemption_report
+from reporting.services.tier_report import get_tier_report, get_tier_summary
 
 
 reports_bp = Blueprint(
@@ -90,5 +91,19 @@ def points_redemption():
     return jsonify({
         "report": "points_redemption",
         "count": len(data),
+        "data": data
+    }), 200
+
+
+# P4 - Membership Tier Report
+@reports_bp.route("/tiers", methods=["GET"])
+def membership_tiers():
+    data = get_tier_report()
+    summary = get_tier_summary(data)
+
+    return jsonify({
+        "report": "membership_tiers",
+        "count": len(data),
+        "summary": summary,
         "data": data
     }), 200
