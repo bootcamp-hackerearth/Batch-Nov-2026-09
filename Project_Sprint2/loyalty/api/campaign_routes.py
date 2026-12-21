@@ -83,3 +83,18 @@ def get_campaign_liability(campaign_id):
     alert = percent_used >= alert_threshold
     return jsonify({"liability_inr": float(round(total_liability, 2)),"budget_inr": float(budget),
                     "percent_used": float(round(percent_used, 2)),"alert": alert}), 200
+
+@campaigns_bp.route("/api/v1/campaigns/<campaign_id>", methods=["GET"])
+def get_campaign(campaign_id):
+    campaign = Campaign.query.filter_by(campaign_id=campaign_id).first()
+
+    if not campaign:
+        return jsonify({"error": "Campaign not found"}), 404
+
+    return jsonify({
+        "campaign_id": campaign.campaign_id,
+        "budget_inr": float(campaign.budget_inr),
+        "alert_threshold_pct": campaign.alert_threshold_pct,
+        "start_date": campaign.start_date.isoformat(),
+        "end_date": campaign.end_date.isoformat()
+    }), 200
