@@ -1,5 +1,8 @@
 # W4D3 — Student CRUD, Validation & CORS
 
+## Problem Statement
+Implement full CRUD operations for students backed by an in-memory list, add field-level input validation and consistent JSON error handlers, enable CORS restricted to `http://localhost:5001`, and verify all success and failure cases in Postman.
+
 ## Features
 - In-memory list CRUD at `/api/students` (`GET`, `POST`, `PUT`, `DELETE`)
 - Field-level validation (`name`, `email`, `age`, `cohort`)

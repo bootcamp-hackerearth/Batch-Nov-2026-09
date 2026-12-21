@@ -1,5 +1,8 @@
 # W4D4 — MySQL `library_db` Schema & Constraints
 
+## Problem Statement
+Connect to MySQL and design the `library_db` database containing `books`, `members`, and `loans` tables with primary and foreign keys, enforce `UNIQUE` and `CHECK` constraints, validate them with invalid insert test cases, and save the DDL in `schema.sql`.
+
 ## Files
 - `schema.sql` — Creates `library_db` with `books`, `members`, and `loans` tables, primary/foreign keys, `UNIQUE`, and `CHECK` constraints.
 - `test_constraints.sql` — Valid seed inserts plus commented invalid insert test cases for `UNIQUE`, `CHECK`, and `FOREIGN KEY` constraints.
@@ -12,11 +15,11 @@
 & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
 ```
 
-Then run:
+Then run from the `W4D4` directory:
 
 ```sql
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W4D4/schema.sql;
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W4D4/test_constraints.sql;
+SOURCE schema.sql;
+SOURCE test_constraints.sql;
 ```
 
 Uncomment any of the invalid `INSERT` statements in `test_constraints.sql` to verify MySQL rejects them with `ERROR 1062` (UNIQUE), `ERROR 3819` (CHECK), or `ERROR 1452` (FOREIGN KEY).

@@ -1,5 +1,8 @@
 # W4D5 — Seed Data, 10 SELECT Queries & Transaction Rollback
 
+## Problem Statement
+Populate all tables in `library_db` with seed data, write 10 `SELECT` queries saved in `queries.sql`, execute a loan transaction that rolls back after a forced error, and verify that the database state remains unchanged after the rollback.
+
 ## Files
 - `seed.sql` — Inserts seed data into `books` (6), `members` (5), and `loans` (6).
 - `queries.sql` — 10 `SELECT` queries covering `WHERE`, `ORDER BY`, `INNER JOIN`, `LEFT JOIN`, `GROUP BY`, `HAVING`, `SUM`/`AVG`/`COUNT`, correlated subquery (`EXISTS`), scalar subquery, self-join, and CTE (`WITH`).
@@ -7,10 +10,10 @@
 
 ## Run in MySQL
 
-Make sure `W4D4/schema.sql` has been executed first, then run:
+Make sure `../W4D4/schema.sql` has been executed first, then run from the `W4D5` directory:
 
 ```sql
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W4D5/seed.sql;
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W4D5/queries.sql;
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W4D5/transaction_rollback.sql;
+SOURCE seed.sql;
+SOURCE queries.sql;
+SOURCE transaction_rollback.sql;
 ```

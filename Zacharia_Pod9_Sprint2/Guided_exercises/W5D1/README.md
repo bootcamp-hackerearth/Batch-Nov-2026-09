@@ -1,5 +1,8 @@
 # W5D1 — Aggregates, GROUP BY/HAVING & CASE Classification
 
+## Problem Statement
+Write 10 documented SQL queries in `aggregates.sql` to count books and members, compute loan statistics, group books by author and members by loan count using `HAVING`, and classify loans as `returned`, `on time`, or `overdue` using `CASE`.
+
 ## Files
 - `aggregates.sql` — 10 documented SQL queries on `library_db`:
   1. Catalog & membership counts
@@ -15,8 +18,8 @@
 
 ## Run in MySQL
 
-Ensure `W4D4/schema.sql` and `W4D5/seed.sql` have been executed, then run:
+Ensure `../W4D4/schema.sql` and `../W4D5/seed.sql` have been executed, then run from the `W5D1` directory:
 
 ```sql
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W5D1/aggregates.sql;
+SOURCE aggregates.sql;
 ```

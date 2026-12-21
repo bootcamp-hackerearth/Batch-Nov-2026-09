@@ -1,5 +1,8 @@
 # W5D4 — SQLAlchemy + PyMySQL ORM CRUD
 
+## Problem Statement
+Install SQLAlchemy and PyMySQL, define `Author`, `Book`, and `Member` ORM models with a one-to-many relationship between authors and books, replace in-memory storage in the Flask API with ORM CRUD operations, and test every endpoint in Postman against MySQL.
+
 ## Setup
 1. Create the MySQL database once:
    ```sql

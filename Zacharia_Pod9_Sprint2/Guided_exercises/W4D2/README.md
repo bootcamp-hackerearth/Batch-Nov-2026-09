@@ -1,5 +1,8 @@
 # W4D2 — App Factory, Blueprints & Config Classes
 
+## Problem Statement
+Refactor the Flask application into a modular `app` package using the `create_app()` application factory pattern, mount a `students` blueprint under `/api/students`, add environment-driven configuration classes, and verify all routes in Postman.
+
 ## Structure
 
 - `app/__init__.py` — `create_app(config_name)` application factory

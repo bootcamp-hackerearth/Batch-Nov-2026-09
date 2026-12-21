@@ -1,5 +1,8 @@
 # W5D5 — Library ORM API (Migrations, Secrets & Documentation)
 
+## Problem Statement
+Initialize and apply Flask-Migrate database migrations (`init`, `migrate`, `upgrade`), add a new column and upgrade again, manage secrets in `.env` with `.env.example` committed, write the API `README.md` with an updated Postman collection, and prepare the demo and five viva answers.
+
 ## Overview
 Flask REST API built with the Application Factory pattern, SQLAlchemy ORM, Flask-Migrate (Alembic), Flask-CORS, and `python-dotenv`.
 

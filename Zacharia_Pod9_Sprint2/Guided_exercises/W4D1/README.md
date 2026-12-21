@@ -1,5 +1,8 @@
 # W4D1 — Flask Basics & JSON API
 
+## Problem Statement
+Set up a Flask application, verify a basic hello route with `flask run`, implement `GET` and `POST` endpoints that accept and return JSON, enforce appropriate HTTP status codes for valid and invalid inputs, and test every endpoint in a saved Postman collection.
+
 ## Setup & Run
 
 ```powershell

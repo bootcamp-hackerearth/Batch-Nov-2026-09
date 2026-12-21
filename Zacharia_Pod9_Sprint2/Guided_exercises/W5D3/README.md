@@ -1,5 +1,8 @@
 # W5D3 — Subqueries, EXISTS & CTEs (`WITH`)
 
+## Problem Statement
+Write `subqueries.sql` to find books borrowed more than average using a scalar subquery, identify members with an active loan using `EXISTS`, retrieve each member's latest loan with a correlated subquery, and rewrite two reports using `WITH` (CTEs).
+
 ## Files
 - `subqueries.sql` — Contains:
   1. Scalar subquery: Books borrowed more than average
@@ -10,8 +13,8 @@
 
 ## Run in MySQL
 
-Ensure `W4D4/schema.sql` and `W4D5/seed.sql` have been executed, then run:
+Ensure `../W4D4/schema.sql` and `../W4D5/seed.sql` have been executed, then run from the `W5D3` directory:
 
 ```sql
-SOURCE C:/Users/zacha/OneDrive/Desktop/ust_project/sprint 2/Batch-Nov-2026-09/Zacharia_Pod9_Sprint2/Guided_exercises/W5D3/subqueries.sql;
+SOURCE subqueries.sql;
 ```
