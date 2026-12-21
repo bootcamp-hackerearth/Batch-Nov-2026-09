@@ -1,3 +1,4 @@
+
 import hashlib
 from uuid import uuid4
 
@@ -6,6 +7,11 @@ from sqlalchemy.exc import IntegrityError
 
 from extensions import db
 from loyalty.models.member import Member
+from loyalty.models.points_ledger import PointsLedger
+from loyalty.domain.redeem import (
+    get_available_balance,
+    get_expiring_points
+)
 
 
 member_bp = Blueprint("member", __name__)
@@ -72,7 +78,7 @@ def register_member():
         "tier": member.tier
     }, 201
 
-
+#view member details
 # Retrieves a member using the member ID.
 @member_bp.route("/api/v1/members/<string:member_id>", methods=["GET"])
 def get_member(member_id):
@@ -85,4 +91,61 @@ def get_member(member_id):
         "member_id": member.member_id,
         "tier": member.tier,
         "created_at": member.created_at.isoformat()
+    }, 200
+
+#Points balance
+# Retrieves the current points balance, tier and expiring points.
+@member_bp.route(
+    "/api/v1/loyalty/members/<string:member_id>/balance",
+    methods=["GET"]
+)
+def get_member_points_balance(member_id):
+    member = db.session.get(Member, member_id)
+
+    if member is None:
+        return {"error": "Member not found"}, 404
+
+    balance = get_available_balance(member_id)
+    expiring_30d = get_expiring_points(member_id)
+
+    return {
+        "balance": balance,
+        "tier": member.tier,
+        "expiring_30d": expiring_30d
+    }, 200
+
+#Earned points
+# Retrieves the member's net lifetime points earned.
+@member_bp.route(
+    "/api/v1/loyalty/members/<string:member_id>/earned",
+    methods=["GET"]
+)
+def get_member_earned_points(member_id):
+    member = db.session.get(Member, member_id)
+
+    if member is None:
+        return {"error": "Member not found"}, 404
+
+    # Calculate the original points earned.
+    total_earned = db.session.query(
+        db.func.coalesce(db.func.sum(PointsLedger.points), 0)
+    ).filter_by(
+        member_id=member_id,
+        entry_type="earn"
+    ).scalar()
+
+    # Subtract only negative earning reversals.
+    reversed_points = db.session.query(
+        db.func.coalesce(db.func.sum(PointsLedger.points), 0)
+    ).filter(
+        PointsLedger.member_id == member_id,
+        PointsLedger.entry_type == "reverse",
+        PointsLedger.points < 0
+    ).scalar()
+
+    net_earned = int(total_earned) + int(reversed_points)
+
+    return {
+        "member_id": member_id,
+        "total_points_earned": net_earned
     }, 200
