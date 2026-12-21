@@ -1,0 +1,344 @@
+{
+  "info": {
+    "_postman_id": "4d5282d4-13f1-48a5-b654-28003095fe8b",
+    "name": "RET-CP-03: Loyalty Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "25680547",
+    "_collection_link": "https://go.postman.co/collection/25680547-4d5282d4-13f1-48a5-b654-28003095fe8b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "TESTS- Loyalty Management",
+      "item": [
+        {
+          "name": "T01-Earn Points",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Earn points API returns success\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test(\"12 points earned\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.points_earned).to.eql(12);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"member_id\": {{member_id}},\r\n    \"source_ref\": \"\",\r\n    \"net_amount_inr\": 1250\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}api/v1/loyalty/earn",
+              "host": [
+                "{{base_url}}api"
+              ],
+              "path": [
+                "v1",
+                "loyalty",
+                "earn"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T04-Coupon Reuse",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Coupon reuse is rejected\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.valid).to.eql(false);",
+                  "    pm.expect(data.reason.toLowerCase()).to.include(\"limit\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"code\": {{coupon_code}},\r\n    \"member_id\": {{member_id}},\r\n    \"basket_total_inr\": 2500,\r\n    \"items\": [\"item1\"],\r\n    \"other_coupons\": []\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/coupons/validate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "coupons",
+                "validate"
+              ]
+            },
+            "description": "Make sure the coupon passes here has already been used once."
+          },
+          "response": []
+        },
+        {
+          "name": "T02-Redeem Points",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Redemption successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Redemption value is 50\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(Number(data.inr_value)).to.eql(50);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"member_id\": {{member_id}},\r\n    \"points\": 200,\r\n    \"source_ref\": \"TXN-REDEEM-\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "redeem"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T05-Stacking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Non-stackable coupons are rejected\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Stacking error is returned\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(JSON.stringify(data).toLowerCase())",
+                  "        .to.include(\"stacking not allowed\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"code\": {{coupon_code}},\r\n    \"member_id\": \"member_id\",\r\n    \"basket_total_inr\": 2250,\r\n    \"items\": [\r\n        \"items\"\r\n    ],\r\n    \"other_coupons\": \"other-coupon-code\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/coupons/validate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "coupons",
+                "validate"
+              ]
+            },
+            "description": "Make sure both coupons have stackable=False"
+          },
+          "response": []
+        },
+        {
+          "name": "T06-Expiry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expiry API returns success\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1//loyalty/expiry/run",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "",
+                "loyalty",
+                "expiry",
+                "run"
+              ]
+            },
+            "description": "Considering code status 200 along with 201 in case the test was run again on same day."
+          },
+          "response": []
+        },
+        {
+          "name": "T07-Campaign Alert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Campaign alert is triggered\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.alert).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/v1/campaigns/<campaign_id>/liability",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "campaigns",
+                "<campaign_id>",
+                "liability"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T-Redemption on low balance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"member_id\": \"\",\r\n  \"points\": 200,\r\n  \"source_ref\": \"REDEEM002F\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5000/api/v1/loyalty/redeem",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "redeem"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "member_id",
+      "value": ""
+    },
+    {
+      "key": "campaign_id",
+      "value": ""
+    },
+    {
+      "key": "coupon_code",
+      "value": ""
+    }
+  ]
+}
