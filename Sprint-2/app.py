@@ -1,29 +1,34 @@
-
 from flask import Flask
 from config import Config
-from extensions import db
-from loyalty.api.member import member_bp
+from extensions import db, migrate
 
 
-# Application factory
 def create_app():
     app = Flask(__name__)
-
     app.config.from_object(Config)
+
     db.init_app(app)
+    migrate.init_app(app, db)
 
-    # Register member API routes
+    from loyalty.api.member import member_bp
+    from loyalty.api.earn import earn_bp
+    from loyalty.api.redeem import redeem_bp
+    from loyalty.api.reverse import reverse_bp
+    from loyalty.api.ledger import ledger_bp
+    from loyalty.api.coupons import coupon_bp
+    from loyalty.api.campaigns import campaign_bp
+
     app.register_blueprint(member_bp)
-
-    # Home route to check application status
-    @app.route("/")
-    def home():
-        return {"message": "Loyalty application is running"}
+    app.register_blueprint(earn_bp)
+    app.register_blueprint(redeem_bp)
+    app.register_blueprint(reverse_bp)
+    app.register_blueprint(ledger_bp)
+    app.register_blueprint(coupon_bp)
+    app.register_blueprint(campaign_bp)
 
     return app
 
 
-# Create the Flask application
 app = create_app()
 
 
