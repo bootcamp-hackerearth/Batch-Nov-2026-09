@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/members/{{member_t06}}/balance"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('T-06: Member balance is 0 after day 366 expiry', function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().balance).to.eql(0);
+      });
+    language: text/javascript
+order: 18000

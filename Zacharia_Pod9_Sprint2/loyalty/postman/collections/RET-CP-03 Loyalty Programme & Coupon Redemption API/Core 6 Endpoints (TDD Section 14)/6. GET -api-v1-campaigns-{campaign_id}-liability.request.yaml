@@ -1,0 +1,5 @@
+$kind: http-request
+name: 6. GET /api/v1/campaigns/{campaign_id}/liability
+url: "{{base_url}}/api/v1/campaigns/{{campaign_id}}/liability"
+method: GET
+order: 6000

@@ -1,0 +1,25 @@
+$kind: http-request
+name: T-05. Two Non-Stackable Coupons -> 422 stacking not allowed
+url: "{{base_url}}/api/v1/coupons/validate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "code": "PMPCT20-{{run_id}}",
+      "member_id": "{{member_t02}}",
+      "basket_total_inr": 1000,
+      "items": [],
+      "other_coupons": ["PMPCT10-{{run_id}}"]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('T-05: Stacking two non-stackable coupons returns 422 stacking not allowed', function () {
+        pm.response.to.have.status(422);
+        pm.expect(pm.response.json().message).to.include('stacking not allowed');
+      });
+    language: text/javascript
+order: 14000

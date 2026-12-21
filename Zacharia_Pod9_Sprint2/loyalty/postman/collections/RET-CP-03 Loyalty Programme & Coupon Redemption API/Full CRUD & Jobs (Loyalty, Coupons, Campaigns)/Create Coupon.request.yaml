@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/coupons"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "code": "{{coupon_code}}",
+      "type": "percent_off",
+      "value": 10,
+      "valid_from": "2026-12-01",
+      "valid_to": "2027-01-31",
+      "max_total_uses": 100,
+      "per_customer_limit": 1,
+      "stackable": false,
+      "campaign_id": "{{campaign_id}}"
+    }
+order: 11000

@@ -1,0 +1,32 @@
+$kind: http-request
+name: T-04/T-05 Setup Campaign
+url: "{{base_url}}/api/v1/campaigns"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "campaign_id": "{{pm_camp_t04}}",
+      "budget_inr": 100000,
+      "alert_threshold_pct": 80,
+      "start_date": "{{pm_today}}",
+      "end_date": "{{pm_end}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const today = new Date();
+      const end = new Date(today.getTime() + 30 * 86400000);
+      pm.collectionVariables.set('pm_today', today.toISOString().slice(0, 10));
+      pm.collectionVariables.set('pm_end', end.toISOString().slice(0, 10));
+      pm.collectionVariables.set('pm_camp_t04', 'CAMP-PM-' + pm.collectionVariables.get('run_id'));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Campaign created (201)', function () {
+        pm.response.to.have.status(201);
+      });
+    language: text/javascript
+order: 9000

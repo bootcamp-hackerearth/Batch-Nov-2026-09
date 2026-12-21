@@ -1,0 +1,16 @@
+$kind: http-request
+name: 5. POST /api/v1/coupons/redeem
+url: "{{base_url}}/api/v1/coupons/redeem"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "code": "{{coupon_code}}",
+      "member_id": "{{member_id}}",
+      "txn_id": "{{$guid}}",
+      "discount_inr": 100
+    }
+order: 5000

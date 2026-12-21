@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/members/{{member_id}}/history"
+method: GET
+order: 4000

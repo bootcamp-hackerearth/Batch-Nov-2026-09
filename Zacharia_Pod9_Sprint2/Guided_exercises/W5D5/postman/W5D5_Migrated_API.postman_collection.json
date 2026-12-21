@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "W5D5 - Migrated Library ORM API",
+    "_postman_id": "e1f6a3b8-8b55-4a22-9e05-w5d500000001",
+    "description": "Guided Exercise W5D5: Migrated SQLAlchemy ORM API (including books.genre column) with test assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Hello Check (GET /hello)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/hello", "host": ["{{baseUrl}}"], "path": ["hello"] } }
+    },
+    {
+      "name": "Create Author (POST /api/authors)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Martin Kleppmann\",\n  \"country\": \"UK\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/authors", "host": ["{{baseUrl}}"], "path": ["api", "authors"] }
+      }
+    },
+    {
+      "name": "Create Book with Genre (POST /api/books)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "pm.test('Genre saved', () => pm.expect(pm.response.json().book.genre).to.eql('Distributed Systems'));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"isbn\": \"978-1-491-95035-7\",\n  \"title\": \"Designing Data-Intensive Applications\",\n  \"published_year\": 2017,\n  \"available_copies\": 2,\n  \"genre\": \"Distributed Systems\",\n  \"author_id\": 1\n}" },
+        "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] }
+      }
+    },
+    {
+      "name": "List Books (GET /api/books)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] } }
+    },
+    {
+      "name": "Create Member (POST /api/members)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"membership_type\": \"premium\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/members", "host": ["{{baseUrl}}"], "path": ["api", "members"] }
+      }
+    },
+    {
+      "name": "Create Book - Validation Error (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"isbn\": \"\",\n  \"title\": \"\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] }
+      }
+    }
+  ]
+}

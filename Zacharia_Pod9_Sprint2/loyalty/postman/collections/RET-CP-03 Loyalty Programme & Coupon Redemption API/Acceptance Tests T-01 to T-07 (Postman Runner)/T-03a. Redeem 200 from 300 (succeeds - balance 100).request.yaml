@@ -1,0 +1,23 @@
+$kind: http-request
+name: T-03a. Redeem 200 from 300 (succeeds -> balance 100)
+url: "{{base_url}}/api/v1/loyalty/redeem"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_t02}}",
+      "points": 200,
+      "source_ref": "PM-T03-FIRST-{{run_id}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('First 200-pt redemption from 300 succeeds with balance 100', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().balance).to.eql(100);
+      });
+    language: text/javascript
+order: 7000

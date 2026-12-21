@@ -1,0 +1,12 @@
+name: Loyalty & Coupon Local
+values:
+  - key: base_url
+    value: 'http://127.0.0.1:5000'
+  - key: member_id
+    value: ''
+  - key: campaign_id
+    value: CAMP-POSTMAN-01
+  - key: coupon_code
+    value: PMFLAT100
+  - key: txn_id
+    value: 11111111-2222-4333-8444-555555555555

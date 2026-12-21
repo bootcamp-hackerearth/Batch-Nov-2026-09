@@ -1,0 +1,15 @@
+{
+  "target_rps": 200,
+  "duration_seconds": 5,
+  "total_requests": 1000,
+  "achieved_rps": 137.3,
+  "error_count": 0,
+  "min_ms": 25.22,
+  "avg_ms": 168.43,
+  "p50_ms": 165.4,
+  "p95_ms": 234.02,
+  "p99_ms": 290.85,
+  "max_ms": 336.35,
+  "sla_target_p95_ms": 300.0,
+  "passed": true
+}

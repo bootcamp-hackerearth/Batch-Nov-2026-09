@@ -1,0 +1,5 @@
+$kind: http-request
+name: 3. GET /api/v1/loyalty/members/{member_id}/balance
+url: "{{base_url}}/api/v1/loyalty/members/{{member_id}}/balance"
+method: GET
+order: 3000

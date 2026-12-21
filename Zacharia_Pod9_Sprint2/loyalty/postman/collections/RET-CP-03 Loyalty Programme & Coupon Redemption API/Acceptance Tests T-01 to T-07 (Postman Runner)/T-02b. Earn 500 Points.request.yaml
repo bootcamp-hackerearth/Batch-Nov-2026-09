@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/earn"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_t02}}",
+      "source_ref": "PM-T02-EARN-{{run_id}}",
+      "net_amount_inr": 50000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Balance seeded to 500', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().balance).to.eql(500);
+      });
+    language: text/javascript
+order: 5000

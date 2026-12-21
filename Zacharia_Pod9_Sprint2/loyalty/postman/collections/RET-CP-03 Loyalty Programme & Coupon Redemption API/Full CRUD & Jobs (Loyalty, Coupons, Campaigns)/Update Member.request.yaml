@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/members/{{member_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "tier": "Gold"
+    }
+order: 5000

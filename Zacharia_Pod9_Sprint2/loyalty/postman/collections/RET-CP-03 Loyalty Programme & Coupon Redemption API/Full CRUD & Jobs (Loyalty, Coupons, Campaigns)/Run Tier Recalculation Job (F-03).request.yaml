@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/jobs/recalculate-tiers"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: "{}"
+order: 16000

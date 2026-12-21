@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/members"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "mobile": "{{pm_mobile_t06}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('pm_mobile_t06', '+9197' + String(Date.now() + 2).slice(-8));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Member created for T-06', function () {
+        pm.response.to.have.status(201);
+        pm.collectionVariables.set('member_t06', pm.response.json().member_id);
+      });
+    language: text/javascript
+order: 15000

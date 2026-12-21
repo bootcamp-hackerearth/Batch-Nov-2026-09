@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/coupons/{{coupon_code}}"
+method: DELETE
+order: 14000

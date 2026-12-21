@@ -1,0 +1,15 @@
+$kind: http-request
+name: 2. POST /api/v1/loyalty/redeem
+url: "{{base_url}}/api/v1/loyalty/redeem"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_id}}",
+      "points": 200,
+      "source_ref": "RED-{{$guid}}"
+    }
+order: 2000

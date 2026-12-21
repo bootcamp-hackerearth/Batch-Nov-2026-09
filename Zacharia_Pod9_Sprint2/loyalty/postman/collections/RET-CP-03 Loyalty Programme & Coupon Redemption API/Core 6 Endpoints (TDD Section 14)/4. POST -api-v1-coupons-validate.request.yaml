@@ -1,0 +1,23 @@
+$kind: http-request
+name: 4. POST /api/v1/coupons/validate
+url: "{{base_url}}/api/v1/coupons/validate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "code": "{{coupon_code}}",
+      "member_id": "{{member_id}}",
+      "basket_total_inr": 1000,
+      "items": [
+        {
+          "sku_id": "SKU-101",
+          "qty": 2,
+          "unit_price": 500
+        }
+      ],
+      "other_coupons": []
+    }
+order: 4000

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/earn"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_t06}}",
+      "source_ref": "PM-T06-{{run_id}}",
+      "net_amount_inr": 10000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Earned 100 points on day 0', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().balance).to.eql(100);
+      });
+    language: text/javascript
+order: 16000

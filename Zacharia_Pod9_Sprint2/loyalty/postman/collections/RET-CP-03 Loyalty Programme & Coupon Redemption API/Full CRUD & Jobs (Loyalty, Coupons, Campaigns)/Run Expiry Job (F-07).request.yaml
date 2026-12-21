@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/jobs/expire"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "as_of_date": "2027-12-20"
+    }
+order: 15000

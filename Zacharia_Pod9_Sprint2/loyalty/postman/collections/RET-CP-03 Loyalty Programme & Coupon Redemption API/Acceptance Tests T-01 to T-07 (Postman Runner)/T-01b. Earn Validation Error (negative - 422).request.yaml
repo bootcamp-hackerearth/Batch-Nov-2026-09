@@ -1,0 +1,25 @@
+$kind: http-request
+name: T-01b. Earn Validation Error (negative -> 422)
+url: "{{base_url}}/api/v1/loyalty/earn"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_t01}}",
+      "source_ref": "PM-T01-NEG-{{run_id}}",
+      "net_amount_inr": -50
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Negative net_amount_inr returns 422 with field details', function () {
+        pm.response.to.have.status(422);
+        const body = pm.response.json();
+        pm.expect(body.error).to.eql('validation_error');
+        pm.expect(body.details).to.have.property('net_amount_inr');
+      });
+    language: text/javascript
+order: 3000

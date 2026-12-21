@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "W5D4 - SQLAlchemy ORM CRUD (MySQL)",
+    "_postman_id": "d0e5f2a7-7a44-4f11-8d04-w5d400000001",
+    "description": "Guided Exercise W5D4: Author, Book (one-to-many), and Member ORM CRUD endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Create Author (POST /api/authors)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Robert C. Martin\",\n  \"country\": \"USA\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/authors", "host": ["{{baseUrl}}"], "path": ["api", "authors"] }
+      }
+    },
+    {
+      "name": "List Authors (GET /api/authors)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/authors", "host": ["{{baseUrl}}"], "path": ["api", "authors"] }
+      }
+    },
+    {
+      "name": "Get Author with Books (GET /api/authors/1)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/authors/1", "host": ["{{baseUrl}}"], "path": ["api", "authors", "1"] }
+      }
+    },
+    {
+      "name": "Create Book (POST /api/books)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"isbn\": \"978-0-13-235088-4\",\n  \"title\": \"Clean Code\",\n  \"published_year\": 2008,\n  \"available_copies\": 3,\n  \"author_id\": 1\n}" },
+        "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] }
+      }
+    },
+    {
+      "name": "List Books (GET /api/books)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] }
+      }
+    },
+    {
+      "name": "Update Book (PUT /api/books/1)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"available_copies\": 5\n}" },
+        "url": { "raw": "{{baseUrl}}/api/books/1", "host": ["{{baseUrl}}"], "path": ["api", "books", "1"] }
+      }
+    },
+    {
+      "name": "Delete Book (DELETE /api/books/1)",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "{{baseUrl}}/api/books/1", "host": ["{{baseUrl}}"], "path": ["api", "books", "1"] }
+      }
+    },
+    {
+      "name": "Create Member (POST /api/members)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Alice Johnson\",\n  \"email\": \"alice@example.com\",\n  \"membership_type\": \"premium\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/members", "host": ["{{baseUrl}}"], "path": ["api", "members"] }
+      }
+    },
+    {
+      "name": "List Members (GET /api/members)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/members", "host": ["{{baseUrl}}"], "path": ["api", "members"] }
+      }
+    },
+    {
+      "name": "Update Member (PUT /api/members/1)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"membership_type\": \"standard\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/members/1", "host": ["{{baseUrl}}"], "path": ["api", "members", "1"] }
+      }
+    },
+    {
+      "name": "Delete Member (DELETE /api/members/1)",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "{{baseUrl}}/api/members/1", "host": ["{{baseUrl}}"], "path": ["api", "members", "1"] }
+      }
+    }
+  ]
+}

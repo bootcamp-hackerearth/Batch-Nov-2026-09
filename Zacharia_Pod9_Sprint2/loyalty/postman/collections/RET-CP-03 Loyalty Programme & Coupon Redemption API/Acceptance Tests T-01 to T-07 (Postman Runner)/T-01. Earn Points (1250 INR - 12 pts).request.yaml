@@ -1,0 +1,25 @@
+$kind: http-request
+name: T-01. Earn Points (1250 INR -> 12 pts)
+url: "{{base_url}}/api/v1/loyalty/earn"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_t01}}",
+      "source_ref": "PM-T01-{{run_id}}",
+      "net_amount_inr": 1250
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('T-01: net_amount_inr=1250 yields points_earned=12', function () {
+        pm.response.to.have.status(201);
+        const body = pm.response.json();
+        pm.expect(body.points_earned).to.eql(12);
+        pm.expect(body.balance).to.eql(12);
+      });
+    language: text/javascript
+order: 2000

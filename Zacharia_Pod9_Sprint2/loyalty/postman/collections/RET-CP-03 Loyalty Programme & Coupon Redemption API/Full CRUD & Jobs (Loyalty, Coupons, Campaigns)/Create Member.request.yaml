@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/members"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "mobile": "+919876543210",
+      "email": "member@example.com",
+      "tier": "Silver"
+    }
+order: 1000

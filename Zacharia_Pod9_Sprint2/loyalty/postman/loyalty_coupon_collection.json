@@ -1,0 +1,1237 @@
+{
+  "info": {
+    "_postman_id": "9f6b19a1-7e5c-4012-b001-202612170001",
+    "name": "RET-CP-03 Loyalty Programme & Coupon Redemption API",
+    "description": "Postman collection covering the 6 core TDD Section 14 endpoints, full CRUD across loyalty/coupons/campaigns blueprints, batch jobs, and automated Postman acceptance tests T-01 through T-07.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "member_id",
+      "value": ""
+    },
+    {
+      "key": "campaign_id",
+      "value": "CAMP-PM-01"
+    },
+    {
+      "key": "coupon_code",
+      "value": "PM10"
+    },
+    {
+      "key": "txn_id",
+      "value": "{{$guid}}"
+    },
+    {
+      "key": "run_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Core 6 Endpoints (TDD Section 14)",
+      "item": [
+        {
+          "name": "1. POST /api/v1/loyalty/earn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_id}}\",\n  \"source_ref\": \"TXN-{{$guid}}\",\n  \"net_amount_inr\": 1250\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/earn",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "earn"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. POST /api/v1/loyalty/redeem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_id}}\",\n  \"points\": 200,\n  \"source_ref\": \"RED-{{$guid}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "redeem"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. GET /api/v1/loyalty/members/{member_id}/balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}",
+                "balance"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. POST /api/v1/coupons/validate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{coupon_code}}\",\n  \"member_id\": \"{{member_id}}\",\n  \"basket_total_inr\": 1000,\n  \"items\": [\n    {\n      \"sku_id\": \"SKU-101\",\n      \"qty\": 2,\n      \"unit_price\": 500\n    }\n  ],\n  \"other_coupons\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/validate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "validate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. POST /api/v1/coupons/redeem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{coupon_code}}\",\n  \"member_id\": \"{{member_id}}\",\n  \"txn_id\": \"{{$guid}}\",\n  \"discount_inr\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "redeem"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. GET /api/v1/campaigns/{campaign_id}/liability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns/{{campaign_id}}/liability",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}",
+                "liability"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Full CRUD & Jobs (Loyalty, Coupons, Campaigns)",
+      "item": [
+        {
+          "name": "Create Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"+919876543210\",\n  \"email\": \"member@example.com\",\n  \"tier\": \"Silver\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Members",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members?limit=50&offset=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Member",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Member History (FR-04)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}/history",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Member",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tier\": \"Gold\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Member",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "members",
+                "{{member_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaign_id\": \"{{campaign_id}}\",\n  \"budget_inr\": 100000,\n  \"alert_threshold_pct\": 80,\n  \"start_date\": \"2026-12-01\",\n  \"end_date\": \"2027-01-31\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "campaigns"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Campaigns",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "campaigns"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Campaign",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"budget_inr\": 120000,\n  \"alert_threshold_pct\": 80\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Campaign",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns/{{campaign_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "campaigns",
+                "{{campaign_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{coupon_code}}\",\n  \"type\": \"percent_off\",\n  \"value\": 10,\n  \"valid_from\": \"2026-12-01\",\n  \"valid_to\": \"2027-01-31\",\n  \"max_total_uses\": 100,\n  \"per_customer_limit\": 1,\n  \"stackable\": false,\n  \"campaign_id\": \"{{campaign_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Coupons",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Coupon",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"max_total_uses\": 200\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/{{coupon_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "{{coupon_code}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Coupon",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/{{coupon_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coupons",
+                "{{coupon_code}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Expiry Job (F-07)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"as_of_date\": \"2027-12-20\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/jobs/expire",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "jobs",
+                "expire"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Tier Recalculation Job (F-03)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/jobs/recalculate-tiers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "loyalty",
+                "jobs",
+                "recalculate-tiers"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Acceptance Tests T-01 to T-07 (Postman Runner)",
+      "item": [
+        {
+          "name": "00a. Setup Member for T-01",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set('run_id', String(stamp));",
+                  "pm.collectionVariables.set('pm_mobile_t01', '+9199' + String(stamp).slice(-8));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Member created (201) with CORS header', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:3000');",
+                  "  pm.collectionVariables.set('member_t01', pm.response.json().member_id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "http://localhost:3000" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{pm_mobile_t01}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "members"]
+            }
+          }
+        },
+        {
+          "name": "T-01. Earn Points (1250 INR -> 12 pts)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-01: net_amount_inr=1250 yields points_earned=12', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.points_earned).to.eql(12);",
+                  "  pm.expect(body.balance).to.eql(12);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t01}}\",\n  \"source_ref\": \"PM-T01-{{run_id}}\",\n  \"net_amount_inr\": 1250\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/earn",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "earn"]
+            }
+          }
+        },
+        {
+          "name": "T-01b. Earn Validation Error (negative -> 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Negative net_amount_inr returns 422 with field details', function () {",
+                  "  pm.response.to.have.status(422);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('validation_error');",
+                  "  pm.expect(body.details).to.have.property('net_amount_inr');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t01}}\",\n  \"source_ref\": \"PM-T01-NEG-{{run_id}}\",\n  \"net_amount_inr\": -50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/earn",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "earn"]
+            }
+          }
+        },
+        {
+          "name": "T-02a. Setup & Seed 500 Points",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('pm_mobile_t02', '+9198' + String(Date.now() + 1).slice(-8));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Member created for T-02', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('member_t02', pm.response.json().member_id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{pm_mobile_t02}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "members"]
+            }
+          }
+        },
+        {
+          "name": "T-02b. Earn 500 Points",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Balance seeded to 500', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().balance).to.eql(500);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t02}}\",\n  \"source_ref\": \"PM-T02-EARN-{{run_id}}\",\n  \"net_amount_inr\": 50000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/earn",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "earn"]
+            }
+          }
+        },
+        {
+          "name": "T-02. Redeem 200 Points (50.00 INR, balance 300)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-02: Redeem 200 gives inr_value=50.0 and balance=300', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.inr_value).to.eql(50);",
+                  "  pm.expect(body.balance).to.eql(300);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t02}}\",\n  \"points\": 200,\n  \"source_ref\": \"PM-T02-RED-{{run_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/redeem",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "redeem"]
+            }
+          }
+        },
+        {
+          "name": "T-03a. Redeem 200 from 300 (succeeds -> balance 100)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('First 200-pt redemption from 300 succeeds with balance 100', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().balance).to.eql(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t02}}\",\n  \"points\": 200,\n  \"source_ref\": \"PM-T03-FIRST-{{run_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/redeem",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "redeem"]
+            }
+          }
+        },
+        {
+          "name": "T-03b. Second 200-pt Redeem (rejected 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-03: Insufficient balance returns 409 Conflict', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error).to.eql('insufficient_balance');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t02}}\",\n  \"points\": 200,\n  \"source_ref\": \"PM-T03-SECOND-{{run_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/redeem",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "redeem"]
+            }
+          }
+        },
+        {
+          "name": "T-04/T-05 Setup Campaign",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const today = new Date();",
+                  "const end = new Date(today.getTime() + 30 * 86400000);",
+                  "pm.collectionVariables.set('pm_today', today.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('pm_end', end.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('pm_camp_t04', 'CAMP-PM-' + pm.collectionVariables.get('run_id'));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Campaign created (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaign_id\": \"{{pm_camp_t04}}\",\n  \"budget_inr\": 100000,\n  \"alert_threshold_pct\": 80,\n  \"start_date\": \"{{pm_today}}\",\n  \"end_date\": \"{{pm_end}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "campaigns"]
+            }
+          }
+        },
+        {
+          "name": "T-04 Setup Coupon A (per_customer_limit 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Coupon A created (201)', function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PMPCT10-{{run_id}}\",\n  \"type\": \"percent_off\",\n  \"value\": 10,\n  \"valid_from\": \"{{pm_today}}\",\n  \"valid_to\": \"{{pm_end}}\",\n  \"max_total_uses\": 100,\n  \"per_customer_limit\": 1,\n  \"stackable\": false,\n  \"campaign_id\": \"{{pm_camp_t04}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "coupons"]
+            }
+          }
+        },
+        {
+          "name": "T-05 Setup Coupon B (non-stackable percent_off)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Coupon B created (201)', function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PMPCT20-{{run_id}}\",\n  \"type\": \"percent_off\",\n  \"value\": 20,\n  \"valid_from\": \"{{pm_today}}\",\n  \"valid_to\": \"{{pm_end}}\",\n  \"max_total_uses\": 100,\n  \"per_customer_limit\": 1,\n  \"stackable\": false,\n  \"campaign_id\": \"{{pm_camp_t04}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "coupons"]
+            }
+          }
+        },
+        {
+          "name": "T-04a. Redeem Coupon A First Time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('First coupon redemption succeeds (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json()).to.have.property('redemption_id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PMPCT10-{{run_id}}\",\n  \"member_id\": \"{{member_t01}}\",\n  \"txn_id\": \"{{$guid}}\",\n  \"discount_inr\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/redeem",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "coupons", "redeem"]
+            }
+          }
+        },
+        {
+          "name": "T-04b. Second Validation Returns limit reached",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-04: Reuse validation returns valid=false, reason=limit reached', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.valid).to.eql(false);",
+                  "  pm.expect(body.reason).to.eql('limit reached');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PMPCT10-{{run_id}}\",\n  \"member_id\": \"{{member_t01}}\",\n  \"basket_total_inr\": 1000,\n  \"items\": [],\n  \"other_coupons\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/validate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "coupons", "validate"]
+            }
+          }
+        },
+        {
+          "name": "T-05. Two Non-Stackable Coupons -> 422 stacking not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-05: Stacking two non-stackable coupons returns 422 stacking not allowed', function () {",
+                  "  pm.response.to.have.status(422);",
+                  "  pm.expect(pm.response.json().message).to.include('stacking not allowed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PMPCT20-{{run_id}}\",\n  \"member_id\": \"{{member_t02}}\",\n  \"basket_total_inr\": 1000,\n  \"items\": [],\n  \"other_coupons\": [\"PMPCT10-{{run_id}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons/validate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "coupons", "validate"]
+            }
+          }
+        },
+        {
+          "name": "T-06a. Create Member & Earn 100 Points",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('pm_mobile_t06', '+9197' + String(Date.now() + 2).slice(-8));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Member created for T-06', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('member_t06', pm.response.json().member_id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"{{pm_mobile_t06}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "members"]
+            }
+          }
+        },
+        {
+          "name": "T-06b. Earn 100 Points on Day 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Earned 100 points on day 0', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().balance).to.eql(100);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": \"{{member_t06}}\",\n  \"source_ref\": \"PM-T06-{{run_id}}\",\n  \"net_amount_inr\": 10000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/earn",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "earn"]
+            }
+          }
+        },
+        {
+          "name": "T-06c. Run Expiry Job on Day 366",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const day366 = new Date(Date.now() + 366 * 86400000);",
+                  "pm.collectionVariables.set('pm_day366', day366.toISOString().slice(0, 10));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Expiry job ran on day 366', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().expired_entries_created).to.be.above(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"as_of_date\": \"{{pm_day366}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/jobs/expire",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "jobs", "expire"]
+            }
+          }
+        },
+        {
+          "name": "T-06d. Verify Balance is 0 After Expiry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-06: Member balance is 0 after day 366 expiry', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().balance).to.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/loyalty/members/{{member_t06}}/balance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "loyalty", "members", "{{member_t06}}", "balance"]
+            }
+          }
+        },
+        {
+          "name": "T-07a. Create Fixed Coupon (100 x 800 = 80,000 INR liability)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Liability coupon created (201)', function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM800-{{run_id}}\",\n  \"type\": \"fixed_off\",\n  \"value\": 800,\n  \"valid_from\": \"{{pm_today}}\",\n  \"valid_to\": \"{{pm_end}}\",\n  \"max_total_uses\": 100,\n  \"per_customer_limit\": 1,\n  \"stackable\": false,\n  \"campaign_id\": \"{{pm_camp_t04}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/coupons",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "coupons"]
+            }
+          }
+        },
+        {
+          "name": "T-07b. Verify Campaign Liability Alert = true (80%)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('T-07: Budget 100000, liability 80000 -> alert=true', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.liability_inr).to.eql(80000);",
+                  "  pm.expect(body.budget_inr).to.eql(100000);",
+                  "  pm.expect(body.percent_used).to.eql(80);",
+                  "  pm.expect(body.alert).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/campaigns/{{pm_camp_t04}}/liability",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "campaigns", "{{pm_camp_t04}}", "liability"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

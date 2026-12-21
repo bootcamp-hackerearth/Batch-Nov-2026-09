@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/redeem"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_t02}}",
+      "points": 200,
+      "source_ref": "PM-T02-RED-{{run_id}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('T-02: Redeem 200 gives inr_value=50.0 and balance=300', function () {
+        pm.response.to.have.status(201);
+        const body = pm.response.json();
+        pm.expect(body.inr_value).to.eql(50);
+        pm.expect(body.balance).to.eql(300);
+      });
+    language: text/javascript
+order: 6000

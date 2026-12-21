@@ -1,0 +1,13 @@
+$kind: collection
+description: Postman collection covering the 6 core TDD Section 14 endpoints, full CRUD across loyalty/coupons/campaigns blueprints, batch jobs, and automated Postman acceptance tests T-01 through T-07.
+variables:
+  base_url: http://127.0.0.1:5000
+  member_id: ""
+  campaign_id: CAMP-PM-01
+  coupon_code: PM10
+  txn_id: "{{$guid}}"
+  run_id: "1"
+  pm_mobile_t01: ""
+  member_t01: ""
+  pm_mobile_t02: ""
+  member_t02: ""

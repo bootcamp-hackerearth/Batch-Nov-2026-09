@@ -1,0 +1,16 @@
+$kind: http-request
+name: 1. POST /api/v1/loyalty/earn
+url: "{{base_url}}/api/v1/loyalty/earn"
+method: POST
+headers:
+  Content-Type: application/json
+  Origin: http://localhost:3000
+body:
+  type: text
+  content: |-
+    {
+      "member_id": "{{member_id}}",
+      "source_ref": "TXN-{{$guid}}",
+      "net_amount_inr": 1250
+    }
+order: 1000

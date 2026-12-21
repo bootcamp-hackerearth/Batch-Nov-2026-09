@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/loyalty/members"
+method: POST
+headers:
+  Content-Type: application/json
+  Origin: http://localhost:3000
+body:
+  type: text
+  content: |-
+    {
+      "mobile": "{{pm_mobile_t01}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const stamp = Date.now();
+      pm.collectionVariables.set('run_id', String(stamp));
+      pm.collectionVariables.set('pm_mobile_t01', '+9199' + String(stamp).slice(-8));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Member created (201) with CORS header', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:3000');
+        pm.collectionVariables.set('member_t01', pm.response.json().member_id);
+      });
+    language: text/javascript
+order: 1000

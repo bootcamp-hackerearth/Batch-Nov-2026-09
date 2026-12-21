@@ -1,0 +1,269 @@
+{
+  "info": {
+    "name": "W4D1 - Flask Basics & JSON API",
+    "_postman_id": "a7f2b9e4-4d11-4c88-9a01-w4d100000001",
+    "description": "Guided Exercise W4D1: Hello route, GET/POST JSON endpoints, status codes for valid and invalid input.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Hello Route (GET /hello)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns ok status', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/hello",
+          "host": ["{{baseUrl}}"],
+          "path": ["hello"]
+        }
+      }
+    },
+    {
+      "name": "Get Member Balance - Valid (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Member M001 returned', function () { pm.expect(pm.response.json().member_id).to.eql('M001'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loyalty/members/M001/balance",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "loyalty", "members", "M001", "balance"]
+        }
+      }
+    },
+    {
+      "name": "Get Member Balance - Not Found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Returns error status', function () { pm.expect(pm.response.json().status).to.eql('error'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loyalty/members/M999/balance",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "loyalty", "members", "M999", "balance"]
+        }
+      }
+    },
+    {
+      "name": "Earn Points - Valid (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Points added is 50', function () { pm.expect(pm.response.json().points_added).to.eql(50); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"member_id\": \"M001\",\n  \"points\": 50,\n  \"reason\": \"order_completed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loyalty/earn",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "loyalty", "earn"]
+        }
+      }
+    },
+    {
+      "name": "Earn Points - Invalid Input (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Field errors included', function () { pm.expect(pm.response.json().errors).to.be.an('object'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"member_id\": \"\",\n  \"points\": -10\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loyalty/earn",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "loyalty", "earn"]
+        }
+      }
+    },
+    {
+      "name": "Redeem Points - Valid (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Points redeemed is 40', function () { pm.expect(pm.response.json().points_redeemed).to.eql(40); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"member_id\": \"M002\",\n  \"points\": 40\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loyalty/redeem",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "loyalty", "redeem"]
+        }
+      }
+    },
+    {
+      "name": "Redeem Points - Insufficient Balance (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+              "pm.test('Returns error status', function () { pm.expect(pm.response.json().status).to.eql('error'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"member_id\": \"M002\",\n  \"points\": 9999\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loyalty/redeem",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "loyalty", "redeem"]
+        }
+      }
+    },
+    {
+      "name": "Validate Coupon - Valid (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Coupon is valid', function () { pm.expect(pm.response.json().valid).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"SAVE20\",\n  \"order_total\": 100\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/coupons/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "coupons", "validate"]
+        }
+      }
+    },
+    {
+      "name": "Validate Coupon - Inactive/Expired (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+              "pm.test('Returns error status', function () { pm.expect(pm.response.json().status).to.eql('error'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"EXPIRED10\",\n  \"order_total\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/coupons/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "coupons", "validate"]
+        }
+      }
+    }
+  ]
+}

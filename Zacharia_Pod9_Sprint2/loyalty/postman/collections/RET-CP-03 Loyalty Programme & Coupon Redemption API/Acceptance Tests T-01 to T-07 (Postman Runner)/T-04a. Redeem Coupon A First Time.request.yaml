@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/coupons/redeem"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "code": "PMPCT10-{{run_id}}",
+      "member_id": "{{member_t01}}",
+      "txn_id": "{{$guid}}",
+      "discount_inr": 100
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('First coupon redemption succeeds (201)', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json()).to.have.property('redemption_id');
+      });
+    language: text/javascript
+order: 12000

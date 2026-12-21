@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/coupons/{{coupon_code}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "max_total_uses": 200
+    }
+order: 13000

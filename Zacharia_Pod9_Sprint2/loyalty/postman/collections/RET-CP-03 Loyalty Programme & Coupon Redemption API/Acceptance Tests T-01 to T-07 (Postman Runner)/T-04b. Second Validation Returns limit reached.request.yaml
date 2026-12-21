@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/coupons/validate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "code": "PMPCT10-{{run_id}}",
+      "member_id": "{{member_t01}}",
+      "basket_total_inr": 1000,
+      "items": [],
+      "other_coupons": []
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('T-04: Reuse validation returns valid=false, reason=limit reached', function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.valid).to.eql(false);
+        pm.expect(body.reason).to.eql('limit reached');
+      });
+    language: text/javascript
+order: 13000
