@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from datetime import date
+from typing import Optional
 
 from typing import Optional
 from app.domain.contact import ContactHasher
@@ -259,3 +261,38 @@ class LedgerQuery:
             errors[name] = f"must be between {low} and {high}"
             return default
         return value
+
+def get_optional_json_body() -> dict:
+    """The body is optional for the maintenance endpoints. An empty body means '{}'."""
+    data = request.get_json(silent=True)
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise ValidationError("request body must be a JSON object")
+    return data
+
+
+@dataclass(frozen=True)
+class MaintenanceRequest:
+    as_of: Optional[date]
+    member_id: Optional[str]
+
+    @classmethod
+    def from_json(cls, data: dict) -> "MaintenanceRequest":
+        errors, as_of, member_id = {}, None, None
+
+        if data.get("as_of") is not None:
+            raw = data["as_of"]
+            try:
+                as_of = date.fromisoformat(raw) if isinstance(raw, str) else None
+            except ValueError:
+                as_of = None
+            if as_of is None:
+                errors["as_of"] = "must be a date like 2027-12-31"
+
+        if data.get("member_id") is not None:
+            member_id = required_str(data, "member_id", errors, 36)
+
+        if errors:
+            raise ValidationError("invalid request body", errors)
+        return cls(as_of, member_id)

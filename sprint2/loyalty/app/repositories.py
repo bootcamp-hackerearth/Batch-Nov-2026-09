@@ -56,6 +56,21 @@ class MemberRepository(BaseRepository):
         stmt = select(Member.member_id).where(Member.mobile_hash == mobile_hash)
         return self._session.execute(stmt).first() is not None
 
+    def with_earned_points(self, since, until, member_id=None):
+        """(Member, points earned in [since, until]) for every member.
+        The LEFT JOIN with COALESCE keeps members with no earns, so they can drop back to Silver."""
+        earned = (select(PointsLedger.member_id.label("member_id"),
+                         func.sum(PointsLedger.points).label("earned"))
+                  .where(PointsLedger.entry_type == "earn",
+                         PointsLedger.created_at >= since,
+                         PointsLedger.created_at <= until)
+                  .group_by(PointsLedger.member_id)
+                  .subquery())
+        stmt = (select(Member, func.coalesce(earned.c.earned, 0))
+                .outerjoin(earned, earned.c.member_id == Member.member_id))
+        if member_id:
+            stmt = stmt.where(Member.member_id == member_id)
+        return self._session.execute(stmt).all()
 
 # -------------------------
 # Ledger Repository
@@ -160,6 +175,28 @@ class LedgerRepository(BaseRepository):
         if offset:
             stmt = stmt.offset(offset)
         return self._session.execute(stmt).scalars().all(), total
+
+    def earned_between(self, member_id: str, since, until) -> int:
+        stmt = select(func.coalesce(func.sum(PointsLedger.points), 0)).where(
+            PointsLedger.member_id == member_id, PointsLedger.entry_type == "earn",
+            PointsLedger.created_at >= since, PointsLedger.created_at <= until)
+        return int(self._session.execute(stmt).scalar_one())
+
+    def members_with_expired_earns(self, today, member_id=None):
+        """Members with an expired earn entry that has no expire entry yet (correlated NOT EXISTS)."""
+        expire = aliased(PointsLedger)
+        already = (select(expire.entry_id)
+                   .where(expire.member_id == PointsLedger.member_id,
+                          expire.entry_type == "expire",
+                          expire.source_ref == PointsLedger.entry_id)
+                   .correlate(PointsLedger))
+        stmt = (select(PointsLedger.member_id).distinct()
+                .where(PointsLedger.entry_type == "earn",
+                       PointsLedger.expires_at < today,
+                       ~already.exists()))
+        if member_id:
+            stmt = stmt.where(PointsLedger.member_id == member_id)
+        return list(self._session.execute(stmt).scalars())
 
 # -------------------------
 # Coupon Repository

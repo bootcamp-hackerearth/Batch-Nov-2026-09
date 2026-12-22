@@ -35,6 +35,10 @@ class InsufficientBalanceError(ConflictError):
 class StackingNotAllowedError(UnprocessableError):
     code = "stacking_not_allowed"
 
+class UnauthorizedError(AppError):
+    status_code = 401
+    code = "unauthorized"
+
 
 def error_response(status, code, message, details=None):
     body = {"error": {"code": code, "message": message, "details": details or {}}}

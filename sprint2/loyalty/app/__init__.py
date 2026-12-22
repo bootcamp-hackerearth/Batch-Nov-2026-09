@@ -29,6 +29,9 @@ def create_app(config_name=None):
     from app.blueprints.members import members_bp
     app.register_blueprint(members_bp)
 
+    from app.blueprints.maintenance import maintenance_bp
+    app.register_blueprint(maintenance_bp)
+
     register_error_handlers(app)      # <- the missing line
 
     return app
