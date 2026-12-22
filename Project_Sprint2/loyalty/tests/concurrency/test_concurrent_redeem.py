@@ -9,11 +9,11 @@ from loyalty.models.points_ledger import PointsLedger
 from loyalty.domain.balance import calculate_member_balance
 
 def test_t03_concurrent_redemption(app):
-    def test_t03_concurrent_redemption(app): 
-        """Verify that concurrent redemption requests prevent overspending and allow only 
-        one successful redemption.
-        Input: Balance 300; two requests of 200 at the same moment
-        Expected Result: One succeeds with balance 100; the other returns 409"""
+ 
+    """Verify that concurrent redemption requests prevent overspending and allow only 
+    one successful redemption.
+    Input: Balance 300; two requests of 200 at the same moment
+    Expected Result: One succeeds with balance 100; the other returns 409"""
     member_id = str(uuid4())
     mobile_hash = hashlib.sha256(member_id.encode()).hexdigest()
 
