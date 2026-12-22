@@ -140,23 +140,47 @@ class RedeemCouponRequest:
     member_id: str
     txn_id: str
     discount_inr: Decimal
+    other_coupons: Tuple[str, ...]
 
     @classmethod
     def from_json(cls, data: dict) -> "RedeemCouponRequest":
         errors = {}
+
         code = required_str(data, "code", errors, 50)
         member_id = required_str(data, "member_id", errors, 36)
 
         txn_id = None
         try:
             txn_id = str(uuid.UUID(str(data.get("txn_id"))))
-        except ValueError:
+        except (ValueError, TypeError, AttributeError):
             errors["txn_id"] = "required, must be a UUID"
 
-        discount = parse_money(data.get("discount_inr"), "discount_inr", errors)
+        discount = parse_money(
+            data.get("discount_inr"),
+            "discount_inr",
+            errors
+        )
+
+        # NEW: Parse other coupon codes
+        others = ValidateCouponRequest._parse_codes(
+            data.get("other_coupons", []),
+            errors
+        )
+
         if errors:
-            raise ValidationError("invalid request body", errors)
-        return cls(code, member_id, txn_id, discount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+            raise UnprocessableError("invalid request body", errors)
+
+        return cls(
+            code,
+            member_id,
+            txn_id,
+            discount.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            ),
+            tuple(others)
+        )
+
 
 MAX_NET = Decimal("1000000000")
 

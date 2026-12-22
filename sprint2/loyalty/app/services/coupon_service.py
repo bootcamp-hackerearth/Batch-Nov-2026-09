@@ -1,3 +1,4 @@
+
 from flask import current_app  # noqa: F401  (kept for future config use)
 
 from app.clock import SystemClock
@@ -53,33 +54,66 @@ class CouponService:
     # ----- POST /coupons/redeem (transactional) -----
     def redeem(self, req) -> dict:
         now = self._clock.now()
-        try:
-            # lock the coupon row so max_total_uses and per_customer_limit
-            # cannot be beaten by two simultaneous redemptions
-            coupon = self._coupons.get(req.code, lock=True)          # 404 unknown coupon
-            self._members.get(req.member_id)                         # 404 unknown member
 
-            if self._redemptions.exists_for_txn(coupon.code, req.txn_id):
+        try:
+            # Lock coupon row to prevent concurrent limit violations
+            coupon = self._coupons.get(req.code, lock=True)
+
+            self._members.get(req.member_id)
+
+            # Check duplicate transaction
+            if self._redemptions.exists_for_txn(
+                coupon.code,
+                req.txn_id
+            ):
                 raise ConflictError(_DUPLICATE_TXN)
 
-            ctx = CouponContext(coupon, req.member_id, now.date(),
-                                self._redemptions.usage(coupon.code, req.member_id))
-            violated = self._redemption_rules.first_violation(ctx)
-            if violated:
-                raise ConflictError(violated.value, {"reason": violated.value})
+            # Build context INCLUDING applied coupons
+            ctx = CouponContext(
+                coupon=coupon,
+                member_id=req.member_id,
+                today=now.date(),
+                usage=self._redemptions.usage(
+                    coupon.code,
+                    req.member_id
+                ),
+                applied=tuple(
+                    self._load_applied(req.other_coupons)
+                )
+            )
 
+            # Check redemption rules
+            violated = self._redemption_rules.first_violation(ctx)
+
+            if violated:
+                raise ConflictError(
+                    violated.value,
+                    {"reason": violated.value}
+                )
+
+            # Save redemption
             redemption = CouponRedemption(
-                code=coupon.code, member_id=req.member_id, txn_id=req.txn_id,
-                value_applied=req.discount_inr, redeemed_at=now)
+                code=coupon.code,
+                member_id=req.member_id,
+                txn_id=req.txn_id,
+                value_applied=req.discount_inr,
+                redeemed_at=now
+            )
+
             self._redemptions.add(redemption)
+
             redemption_id = redemption.id
-            self._session.commit()                                   # releases the lock
-        except IntegrityError:                                       # UNIQUE(code, txn_id) safety net
+
+            self._session.commit()
+
+        except IntegrityError:
             self._session.rollback()
             raise ConflictError(_DUPLICATE_TXN)
+
         except Exception:
             self._session.rollback()
             raise
+
         return {"redemption_id": redemption_id}
 
     # ----- helpers -----
@@ -100,6 +134,6 @@ def build_coupon_service() -> CouponService:
         coupons=CouponRepository(db.session),
         redemptions=RedemptionRepository(db.session),
         validation_rules=RuleChain(usage_rules + [StackingRule()]),   # TDD order: expired, exhausted, limit, stacking
-        redemption_rules=RuleChain(usage_rules),
+        redemption_rules=RuleChain(usage_rules + [StackingRule()]),
         clock=SystemClock(),
     )
